@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kde to je?</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;font-family:system-ui,sans-serif;background:#12102b;color:#fff}
+#scena{position:fixed;inset:0;overflow:hidden;background:#000;touch-action:none;cursor:grab}
+#foto{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.panel{position:fixed;z-index:1000;background:#1b1840e6;border-radius:14px;padding:8px 14px}
+#hud{top:10px;right:10px;display:flex;gap:16px;text-align:center}#hud small{display:block;color:#b9a6ff;font-size:11px}
+#domov{top:10px;left:10px;color:#fff}
+#box{position:fixed;z-index:900;right:12px;bottom:12px;width:300px;height:250px;display:flex;flex-direction:column;gap:8px;transition:.2s}
+#box:hover,#box.velka{width:min(720px,calc(100vw - 24px));height:min(520px,75dvh)}
+#mapa{flex:1;border-radius:14px}
+button,select{border:0;border-radius:30px;padding:12px 20px;font-weight:800;font-size:16px;cursor:pointer}
+button{background:#6cb928;color:#fff}button:disabled{background:#555;opacity:.9}
+#zvacsi{display:none;background:#1b1840}
+body.vysledok #box{inset:0;width:100%;height:100%;gap:0;transition:none}body.vysledok #mapa{border-radius:0}
+body.vysledok #zvacsi,body.vysledok #domov{display:none}
+#panelVysledku{display:none;padding:14px;text-align:center;background:#1b1840}body.vysledok #panelVysledku{display:block}
+body.vysledok #btn{margin:0;background:#6cb928}body.vysledok #spodok{padding:0 14px 14px;background:#1b1840;display:flex;justify-content:center}
+#pruh{height:10px;background:#ffffff22;border-radius:9px;max-width:500px;margin:8px auto;overflow:hidden}#pruh i{display:block;height:100%;background:#ffcc33;width:0;transition:width .8s}
+#spodok{display:flex;flex-direction:column}
+#menu{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at 50% 20%,#3b2f8f,#12102b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+#menu[hidden]{display:none}#menu h1{font-size:44px;margin:0}
+@media(hover:none),(max-width:700px){#box,#box:hover{left:12px;width:auto;height:auto}#box #mapa{display:none}#box.velka{height:70dvh}#box.velka #mapa{display:block}#zvacsi{display:block}
+body.vysledok #box{left:0;height:100%}body.vysledok #box #mapa{display:block}}
+#box{bottom:max(12px,env(safe-area-inset-bottom))}
+body.vysledok #box{bottom:0}body.vysledok #spodok{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#hud{top:max(10px,env(safe-area-inset-top))}#domov{top:max(10px,env(safe-area-inset-top))}
+#panelVysledku{max-height:45dvh;overflow:auto}#menu{overflow:auto;justify-content:safe center}
+button,select{touch-action:manipulation}
+@media(max-width:420px){#hud{gap:10px;padding:6px 10px;font-size:14px}#domov{padding:10px 14px;font-size:14px}#menu h1{font-size:34px}}
+@media(max-height:500px){#box.velka{height:calc(100dvh - 80px)!important}#menu{gap:8px}#menu h1{font-size:28px;margin:0}#panelVysledku{padding:6px}}
+#pomoc{opacity:.7;font-size:13px}@media(hover:none){#pomoc{display:none}}
+</style></head><body>
+<div id="scena"><img id="foto" alt="Hádané miesto"></div>
+<button id="domov" class="panel">☰ Menu</button>
+<div id="hud" class="panel"><div><small>KOLO</small><b id="hKolo"></b></div><div><small>SKÓRE</small><b id="hSkore"></b></div><div><small>ČAS</small><b id="hCas"></b></div></div>
+<div id="box"><div id="mapa"></div><div id="panelVysledku"><b id="body"></b><div id="pruh"><i></i></div></div>
+<div id="spodok"><span id="info" class="panel" style="position:static;text-align:center;border-radius:14px"></span>
+<button id="zvacsi">🗺 Mapa / fotka</button><button id="btn" disabled>Potvrdiť tip</button></div></div>
+<div id="menu"><h1>🌍 Kde to je?</h1><p>Prezri si fotku, tipni miesto na mape a získaj až 25 000 bodov.</p>
+<select id="rezim"><option value="svet">Svet</option><option value="skcz">Slovensko a Česko</option></select>
+<select id="limit"><option value="0">Bez limitu</option><option value="120">2 minúty na kolo</option><option value="60">1 minúta na kolo</option><option value="30">30 sekúnd na kolo</option></select>
+<button id="hraj">HRAŤ</button>
+<p id="pomoc">PC: koliesko približuje fotku · Enter alebo medzerník potvrdí tip · M zväčší mapu · Esc menu</p></div>
+<script>
+const MIESTA=[["Eiffel Tower","Eiffelova veža",48.8584,2.2945],["Colosseum","Koloseum",41.8902,12.4922],["Taj Mahal","Tádž Mahal",27.1751,78.0421],["Machu Picchu","Machu Picchu",-13.1631,-72.545],["Petra","Petra",30.3285,35.4444],["Sydney Opera House","Opera v Sydney",-33.8568,151.2153],["Christ the Redeemer (statue)","Socha Krista, Rio",-22.9519,-43.2105],["Angkor Wat","Angkor Wat",13.4125,103.867],["Mount Fuji","Fudži",35.3606,138.7274],["Golden Gate Bridge","Golden Gate",37.8199,-122.4783],["Table Mountain","Stolová hora",-33.9628,18.4098],["Santorini","Santorini",36.3932,25.4615],["Spiš Castle","Spišský hrad",48.9995,20.7681],["Charles Bridge","Karlov most",50.0865,14.4114],["Neuschwanstein Castle","Neuschwanstein",47.5576,10.7498],["Chichen Itza","Chichén Itzá",20.6843,-88.5678],["Hagia Sophia","Hagia Sofia",41.0086,28.9802],["Uluru","Uluru",-25.3444,131.0369],["Big Ben","Big Ben",51.5007,-0.1246],["Sagrada Família","Sagrada Família",41.4036,2.1744],["Statue of Liberty","Socha slobody",40.6892,-74.0445],["Great Pyramid of Giza","Pyramídy v Gíze",29.9792,31.1342],["Leaning Tower of Pisa","Šikmá veža v Pise",43.723,10.3966],["Burj Khalifa","Burdž Chalífa",25.1972,55.2744],["Saint Basil's Cathedral","Chrám Vasilija Blaženého",55.7525,37.6231],["Acropolis of Athens","Akropola",37.9715,23.7257],["Stonehenge","Stonehenge",51.1789,-1.8262],["Matterhorn","Matterhorn",45.9763,7.6586],["Niagara Falls","Niagarské vodopády",43.0799,-79.0747],["Mont-Saint-Michel","Mont-Saint-Michel",48.636,-1.5115],["Tower Bridge","Tower Bridge",51.5055,-0.0754],["Buckingham Palace","Buckingham Palace",51.5014,-0.1419],["Edinburgh Castle","Edinburgh Castle",55.9486,-3.1999],["Giant's Causeway","Giant's Causeway",55.2408,-6.5116],["Cliffs of Moher","Cliffs of Moher",52.9715,-9.4309],["Louvre","Louvre",48.8606,2.3376],["Notre-Dame de Paris","Notre-Dame de Paris",48.853,2.3499],["Arc de Triomphe","Arc de Triomphe",48.8738,2.295],["Palace of Versailles","Palace of Versailles",48.8049,2.1204],["Pont du Gard","Pont du Gard",43.9475,4.535],["Château de Chambord","Château de Chambord",47.616,1.517],["Carcassonne","Carcassonne",43.206,2.364],["Alhambra","Alhambra",37.1761,-3.5881],["Park Güell","Park Güell",41.4145,2.1527],["Alcázar of Segovia","Alcázar of Segovia",40.9526,-4.1325],["Guggenheim Museum Bilbao","Guggenheim Museum Bilbao",43.2687,-2.934],["Belém Tower","Belém Tower",38.6916,-9.216],["Pena Palace","Pena Palace",38.7876,-9.3906],["Trevi Fountain","Trevi Fountain",41.9009,12.4833],["St. Peter's Basilica","St. Peter's Basilica",41.9022,12.4539],["Pantheon, Rome","Pantheon, Rome",41.8986,12.4769],["Florence Cathedral","Florence Cathedral",43.7731,11.256],["Milan Cathedral","Milan Cathedral",45.4641,9.1919],["Rialto Bridge","Rialto Bridge",45.438,12.3359],["Pompeii","Pompeii",40.7497,14.4869],["Matera","Matera",40.6664,16.6043],["Brandenburg Gate","Brandenburg Gate",52.5163,13.3777],["Cologne Cathedral","Cologne Cathedral",50.9413,6.9583],["Reichstag building","Reichstag building",52.5186,13.3762],["Heidelberg Castle","Heidelberg Castle",49.4106,8.7153],["Kinderdijk","Kinderdijk",51.8833,4.6333],["Atomium","Atomium",50.8949,4.3416],["Grand-Place","Grand-Place",50.8467,4.3525],["Chapel Bridge","Chapel Bridge",47.0516,8.3076],["Château de Chillon","Château de Chillon",46.4142,6.9275],["Schönbrunn Palace","Schönbrunn Palace",48.1845,16.3122],["Hallstatt","Hallstatt",47.5622,13.6493],["Hungarian Parliament Building","Hungarian Parliament Building",47.507,19.0458],["Wawel Castle","Wawel Castle",50.054,19.9354],["Malbork Castle","Malbork Castle",54.0397,19.028],["Bran Castle","Bran Castle",45.515,25.3672],["Peleș Castle","Peleș Castle",45.3599,25.5426],["Rila Monastery","Rila Monastery",42.1333,23.34],["Dubrovnik","Dubrovnik",42.6407,18.1077],["Plitvice Lakes National Park","Plitvice Lakes National Park",44.8654,15.582],["Lake Bled","Lake Bled",46.3636,14.0938],["Stari Most","Stari Most",43.3373,17.815],["Meteora","Meteora",39.7217,21.6306],["Little Mermaid (statue)","Little Mermaid",55.6929,12.5993],["Nyhavn","Nyhavn",55.6798,12.591],["Geirangerfjord","Geirangerfjord",62.1015,7.094],["Preikestolen","Preikestolen",58.9864,6.1904],["Stockholm City Hall","Stockholm City Hall",59.3275,18.0543],["Helsinki Cathedral","Helsinki Cathedral",60.1704,24.9522],["Hallgrímskirkja","Hallgrímskirkja",64.1417,-21.9266],["Gullfoss","Gullfoss",64.3271,-20.1199],["Winter Palace","Winter Palace",59.9398,30.3146],["Saint Sophia Cathedral, Kyiv","Saint Sophia Cathedral, Kyiv",50.4529,30.5143],["Blue Mosque, Istanbul","Blue Mosque, Istanbul",41.0054,28.9768],["Pamukkale","Pamukkale",37.9204,29.1204],["Library of Celsus","Library of Celsus",37.9393,27.3409],["Dome of the Rock","Dome of the Rock",31.778,35.2354],["Masada","Masada",31.3156,35.3535],["Persepolis","Persepolis",29.9355,52.8916],["Azadi Tower","Azadi Tower",35.6997,51.338],["Sheikh Zayed Grand Mosque","Sheikh Zayed Grand Mosque",24.4128,54.475],["Burj Al Arab","Burj Al Arab",25.1412,55.1853],["Registan","Registan",39.6547,66.9758],["Baiterek Tower","Baiterek Tower",51.1283,71.4305],["Great Sphinx of Giza","Great Sphinx of Giza",29.9753,31.1376],["Abu Simbel","Abu Simbel",22.3372,31.6258],["Karnak","Karnak",25.7188,32.6573],["Hassan II Mosque","Hassan II Mosque",33.6085,-7.6327],["Aït Benhaddou","Aït Benhaddou",31.047,-7.1319],["Amphitheatre of El Jem","Amphitheatre of El Jem",35.2964,10.7069],["Leptis Magna","Leptis Magna",32.6383,14.2906],["Great Mosque of Djenné","Great Mosque of Djenné",13.9053,-4.5555],["Church of Saint George, Lalibela","Church of Saint George, Lalibela",12.0317,39.0411],["Mount Kilimanjaro","Mount Kilimanjaro",-3.0674,37.3556],["Victoria Falls","Victoria Falls",-17.9243,25.8572],["Great Zimbabwe","Great Zimbabwe",-20.2674,30.9338],["Cape of Good Hope","Cape of Good Hope",-34.3568,18.474],["Avenue of the Baobabs","Avenue of the Baobabs",-20.2508,44.4183],["Sossusvlei","Sossusvlei",-24.7333,15.3667],["Golden Temple","Golden Temple",31.62,74.8765],["Hawa Mahal","Hawa Mahal",26.9239,75.8267],["Gateway of India","Gateway of India",18.922,72.8347],["Lotus Temple","Lotus Temple",28.5535,77.2588],["Qutb Minar","Qutb Minar",28.5245,77.1855],["Mysore Palace","Mysore Palace",12.3052,76.6552],["Sigiriya","Sigiriya",7.957,80.7603],["Boudhanath","Boudhanath",27.7215,85.362],["Paro Taktsang","Paro Taktsang",27.4919,89.3636],["Potala Palace","Potala Palace",29.6578,91.117],["Forbidden City","Forbidden City",39.9163,116.3972],["Temple of Heaven","Temple of Heaven",39.8822,116.4066],["Terracotta Army","Terracotta Army",34.3841,109.2785],["Oriental Pearl Tower","Oriental Pearl Tower",31.2397,121.4998],["Leshan Giant Buddha","Leshan Giant Buddha",29.5447,103.7733],["Taipei 101","Taipei 101",25.034,121.5645],["Gyeongbokgung","Gyeongbokgung",37.5796,126.977],["Kinkaku-ji","Kinkaku-ji",35.0394,135.7292],["Fushimi Inari-taisha","Fushimi Inari-taisha",34.9671,135.7727],["Himeji Castle","Himeji Castle",34.8394,134.6939],["Itsukushima Shrine","Itsukushima Shrine",34.296,132.3198],["Tokyo Tower","Tokyo Tower",35.6586,139.7454],["Wat Arun","Wat Arun",13.7437,100.4889],["Shwedagon Pagoda","Shwedagon Pagoda",16.7983,96.1497],["Borobudur","Borobudur",-7.6079,110.2038],["Tanah Lot","Tanah Lot",-8.6212,115.0868],["Petronas Towers","Petronas Towers",3.1579,101.7116],["Marina Bay Sands","Marina Bay Sands",1.2834,103.8607],["Ha Long Bay","Ha Long Bay",20.91,107.18],["Chocolate Hills","Chocolate Hills",9.8297,124.1397],["Sydney Harbour Bridge","Sydney Harbour Bridge",-33.8523,151.2108],["Twelve Apostles (Victoria)","Twelve Apostles",-38.6621,143.1046],["Milford Sound","Milford Sound",-44.6414,167.8974],["Sky Tower (Auckland)","Sky Tower",-36.8485,174.7622],["Moai","Moai",-27.1258,-109.2769],["Empire State Building","Empire State Building",40.7484,-73.9857],["Brooklyn Bridge","Brooklyn Bridge",40.7061,-73.9969],["White House","White House",38.8977,-77.0365],["United States Capitol","United States Capitol",38.8899,-77.0091],["Mount Rushmore","Mount Rushmore",43.8791,-103.4591],["Grand Canyon","Grand Canyon",36.0544,-112.1401],["Monument Valley","Monument Valley",36.998,-110.0985],["Old Faithful","Old Faithful",44.4605,-110.8281],["Hoover Dam","Hoover Dam",36.016,-114.7377],["Space Needle","Space Needle",47.6205,-122.3493],["Gateway Arch","Gateway Arch",38.6247,-90.1848],["Hollywood Sign","Hollywood Sign",34.1341,-118.3215],["Half Dome","Half Dome",37.746,-119.5332],["CN Tower","CN Tower",43.6426,-79.3871],["Château Frontenac","Château Frontenac",46.8119,-71.2056],["Moraine Lake","Moraine Lake",51.3217,-116.186],["Teotihuacan","Teotihuacan",19.6925,-98.8438],["Tulum","Tulum",20.215,-87.429],["Tikal","Tikal",17.222,-89.6237],["El Capitolio","El Capitolio",23.1352,-82.3596],["Panama Canal","Panama Canal",9.08,-79.68],["Sugarloaf Mountain","Sugarloaf Mountain",-22.9493,-43.1546],["Iguazu Falls","Iguazu Falls",-25.6953,-54.4367],["Angel Falls","Angel Falls",5.9675,-62.5356],["Salar de Uyuni","Salar de Uyuni",-20.1338,-67.4891],["Perito Moreno Glacier","Perito Moreno Glacier",-50.4967,-73.1377],["Torres del Paine National Park","Torres del Paine National Park",-50.9423,-73.4068],["Obelisco de Buenos Aires","Obelisco de Buenos Aires",-34.6037,-58.3816],["Las Lajas Sanctuary","Las Lajas Sanctuary",0.8053,-77.5857]];
+const SKCZ=[["Spiš Castle","Spišský hrad",48.9995,20.7681],["Bratislava Castle","Bratislavský hrad",48.1421,17.1],["Devín Castle","Devín",48.1739,16.9782],["Bojnice Castle","Bojnický zámok",48.7799,18.5775],["Orava Castle","Oravský hrad",49.2615,19.359],["Trenčín Castle","Trenčiansky hrad",48.894,18.045],["Štrbské pleso","Štrbské pleso",49.122,20.0636],["Čičmany","Čičmany",48.955,18.517],["Vlkolínec","Vlkolínec",49.0389,19.2778],["St. Elisabeth Cathedral","Dóm sv. Alžbety, Košice",48.7203,21.258],["Banská Štiavnica","Banská Štiavnica",48.4589,18.8964],["Bardejov","Bardejov",49.2928,21.276],["Charles Bridge","Karlov most",50.0865,14.4114],["Prague Castle","Pražský hrad",50.0909,14.4005],["Karlštejn","Karlštejn",49.9394,14.1882],["Český Krumlov","Český Krumlov",48.8127,14.3175],["Hluboká Castle","Hluboká",49.0511,14.4414],["Lednice Castle","Lednice",48.8016,16.8056],["Pravčická brána","Pravčická brána",50.8838,14.2815],["Sněžka","Sněžka",50.736,15.74],["Kutná Hora","Kutná Hora",49.9484,15.2682],["Telč","Telč",49.1843,15.4528],["Ještěd Tower","Ještěd",50.7327,14.9848],["Macocha Gorge","Macocha",49.373,16.73],["Kežmarok","Kežmarok",49.1355,20.4295],["Levoča","Levoča",49.0253,20.589],["Červený Kameň Castle","Červený Kameň Castle",48.3906,17.336],["Beckov Castle","Beckov Castle",48.7906,17.898],["Strečno Castle","Strečno Castle",49.1745,18.862],["Krásna Hôrka Castle","Krásna Hôrka Castle",48.6567,20.6],["Smolenice Castle","Smolenice Castle",48.5133,17.432],["Zvolen Castle","Zvolen Castle",48.5736,19.1267],["Kremnica","Kremnica",48.7045,18.9181],["Lomnický štít","Lomnický štít",49.1953,20.2131],["Kriváň (peak)","Kriváň",49.1625,19.9997],["Zemplínska šírava","Zemplínska šírava",48.79,22.0],["Slavín","Slavín",48.1539,17.0997],["Most SNP","Most SNP",48.1367,17.1047],["Nitra Castle","Nitra Castle",48.3178,18.086],["Betliar","Betliar",48.7046,20.5086],["Ľubovňa Castle","Ľubovňa Castle",49.315,20.699],["Říp","Říp",50.3865,14.2893],["Trosky Castle","Trosky Castle",50.5165,15.2306],["Bouzov Castle","Bouzov Castle",49.7045,16.89],["Pernštejn Castle","Pernštejn Castle",49.4508,16.3183],["Křivoklát Castle","Křivoklát Castle",50.0378,13.8719],["Loket","Loket",50.1865,12.754],["Karlovy Vary","Karlovy Vary",50.2231,12.8808],["Špilberk Castle","Špilberk Castle",49.1945,16.599],["Villa Tugendhat","Villa Tugendhat",49.2072,16.616],["Holy Trinity Column in Olomouc","Holy Trinity Column in Olomouc",49.5938,17.2509],["Kroměříž","Kroměříž",49.2977,17.393],["Litomyšl","Litomyšl",49.8736,16.3105],["Konopiště","Konopiště",49.7797,14.6567],["Orloj","Orloj",50.087,14.4207],["Dancing House","Dancing House",50.0755,14.4141],["Zvíkov Castle","Zvíkov Castle",49.4389,14.1925],["Tábor","Tábor",49.4144,14.6578],["Cheb Castle","Cheb Castle",50.0807,12.3647],["Mikulov","Mikulov",48.8056,16.6378],["Znojmo","Znojmo",48.8555,16.0488],["Sedlec Ossuary","Sedlec Ossuary",49.9617,15.2882]];
+const $=id=>document.getElementById(id);
+const mapa=L.map('mapa',{worldCopyJump:true,zoomControl:false});
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap, © CARTO'}).addTo(mapa);
+const vrstva=L.layerGroup().addTo(mapa);
+let kola,i,body,tip,hotovo,nacitane;
+const pamat={};
+// miesto sa vráti až po vystriedaní všetkých ostatných v danom režime
+function nacitaj(k){try{pamat[k]=JSON.parse(localStorage.getItem('geo-'+k))||pamat[k]||[]}catch(e){}return pamat[k]||[]}
+function uloz(k,v){pamat[k]=v;try{localStorage.setItem('geo-'+k,JSON.stringify(v))}catch(e){}}
+function zamiesaj(a){for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a}
+function vyber(){
+  const k=$('rezim').value, vsetky=k==='skcz'?SKCZ:MIESTA, videne=nacitaj(k);
+  let von=zamiesaj(vsetky.filter(m=>!videne.includes(m[0]))).slice(0,5);
+  if(von.length<5)von=von.concat(zamiesaj(vsetky.filter(m=>!von.includes(m))).slice(0,5-von.length));
+  return von;
+}
+function videl(){
+  const k=$('rezim').value, n=(k==='skcz'?SKCZ:MIESTA).length;
+  let v=nacitaj(k).filter(x=>x!==kola[i][0]);
+  if(v.length>=n-1)v=[];
+  v.push(kola[i][0]);uloz(k,v);
+}
+function start(){historia=[];kola=vyber();i=0;body=0;kolo()}
+async function kolo(){
+  tip=null;hotovo=false;nacitane=false;vrstva.clearLayers();$('rezim').value==='skcz'?mapa.fitBounds([[47.7,12.1],[51.1,22.6]]):mapa.setView([25,10],1);
+  $('btn').disabled=true;$('btn').textContent='Potvrdiť tip';$('info').textContent='Načítavam fotku…';
+  $('info').hidden=false;hud();clearInterval(casovac);$('hCas').textContent='–';priblizenie(true);
+  document.body.classList.remove('vysledok');$('box').classList.remove('velka');$('pruh').firstChild.style.width=0;mapa.invalidateSize();
+  $('foto').removeAttribute('src');
+  const miesto=kola[i];
+  try{
+    const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=1280&redirects=1&format=json&origin=*&titles='+encodeURIComponent(kola[i][0]));
+    if(miesto!==kola[i])return;
+    const url=Object.values((await r.json()).query.pages)[0].thumbnail.source;
+    $('foto').onload=()=>{nacitane=true;videl();spustiCas();$('info').textContent='Klikni na mapu'};
+    $('foto').onerror=chyba;$('foto').src=url;
+  }catch(e){if(miesto===kola[i])chyba()}
+}
+function chyba(){$('info').textContent='Fotka sa nenačítala';$('btn').textContent='Skúsiť znova';$('btn').disabled=false}
+mapa.on('click',e=>{
+  if(hotovo||!nacitane)return;
+  vrstva.clearLayers();tip=e.latlng.wrap();L.circleMarker(e.latlng,{color:'#d33'}).addTo(vrstva);$('btn').disabled=false;
+});
+$('btn').onclick=()=>{
+  const t=$('btn').textContent;
+  if(t==='Skúsiť znova')return kolo();
+  if(t==='Hrať znova')return start();
+  if(t==='Výsledky'){return suhrn()}
+  if(hotovo){i++;return kolo()}
+  vyhodnot();
+};
+function vyhodnot(){
+  hotovo=true;clearInterval(casovac);
+  const [,nazov,lat,lng]=kola[i], ciel=L.latLng(lat,lng), sk=$('rezim').value==='skcz';
+  const km=tip?mapa.distance(tip,ciel)/1000:null, b=tip?Math.round(5000*Math.exp(-km/(sk?100:2000))):0;
+  body+=b;historia.push([nazov,b]);hud();
+  document.body.classList.add('vysledok');mapa.invalidateSize();
+  L.circleMarker(ciel,{color:'#093',fillOpacity:1}).addTo(vrstva).bindTooltip(nazov,{permanent:true});
+  if(tip){L.polyline([tip,ciel],{color:'#222',dashArray:'6'}).addTo(vrstva);mapa.fitBounds([tip,ciel],{padding:[50,50],maxZoom:sk?9:6})}
+  else mapa.setView(ciel,sk?8:4);
+  $('info').textContent='';$('info').hidden=true;
+  $('body').textContent=`${nazov} · ${tip?Math.round(km)+' km':'bez tipu'} · ${b} bodov`;
+  setTimeout(()=>$('pruh').firstChild.style.width=b/50+'%',50);
+  $('btn').disabled=false;$('btn').textContent=i<4?'Ďalšie kolo':'Výsledky';
+}
+function suhrn(){
+  $('body').innerHTML=`Spolu ${body} / 25000<br><small>`+historia.map((h,n)=>`${n+1}. ${h[0]}: ${h[1]}`).join('<br>')+'</small>';
+  $('pruh').firstChild.style.width=body/250+'%';$('btn').textContent='Hrať znova';
+}
+function hud(){$('hKolo').textContent=`${i+1}/5`;$('hSkore').textContent=body}
+let casovac,historia=[];
+function spustiCas(){
+  clearInterval(casovac);let t=+$('limit').value;if(!t)return;
+  const koniec=Date.now()+t*1000;
+  const tik=()=>{const z=Math.max(0,Math.ceil((koniec-Date.now())/1000));$('hCas').textContent=z+' s';if(!z&&!hotovo)vyhodnot()};
+  tik();casovac=setInterval(tik,250);
+}
+// priblíženie a posúvanie fotky
+let zoom=1,px=0,py=0;const prsty=new Map();
+function priblizenie(reset){if(reset){zoom=1;px=py=0}if(zoom===1)px=py=0;$('foto').style.transform=`translate(${px}px,${py}px) scale(${zoom})`}
+const sc=$('scena'),obmedz=z=>Math.min(6,Math.max(1,z));
+sc.onwheel=e=>{zoom=obmedz(zoom*(e.deltaY<0?1.2:1/1.2));priblizenie()};
+sc.onpointerdown=e=>{sc.setPointerCapture(e.pointerId);prsty.set(e.pointerId,e)};
+sc.onpointerup=sc.onpointercancel=e=>prsty.delete(e.pointerId);
+sc.onpointermove=e=>{
+  const o=prsty.get(e.pointerId);if(!o)return;
+  const d=[...prsty.values()].find(x=>x.pointerId!==e.pointerId);
+  if(d){const a=Math.hypot(o.clientX-d.clientX,o.clientY-d.clientY);if(a)zoom=obmedz(zoom*Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)/a)}
+  else if(zoom>1){px+=e.clientX-o.clientX;py+=e.clientY-o.clientY}
+  prsty.set(e.pointerId,e);priblizenie();
+};
+sc.ondblclick=()=>{zoom=zoom>1?1:2.5;priblizenie()};
+addEventListener('keydown',e=>{
+  if(!$('menu').hidden||e.repeat)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!$('btn').disabled)$('btn').click()}
+  else if(e.key.toLowerCase()==='m')$('box').classList.toggle('velka');
+  else if(e.key==='Escape')$('domov').click();
+});
+addEventListener('resize',()=>mapa.invalidateSize());
+$('zvacsi').onclick=()=>{$('box').classList.toggle('velka');mapa.invalidateSize()};
+new ResizeObserver(()=>mapa.invalidateSize()).observe($('mapa'));
+$('hraj').onclick=()=>{$('menu').hidden=true;start()};
+$('domov').onclick=()=>{clearInterval(casovac);$('foto').onload=$('foto').onerror=null;$('foto').removeAttribute('src');kola=[[]];i=0;hotovo=true;$('menu').hidden=false};
+</script></body></html>
