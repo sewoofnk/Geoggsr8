@@ -120,7 +120,9 @@ body:has(#menu[hidden]) #nav{display:none}
 
 <script>
 
+const KLUC='';  /* <<< sem vlož svoj Google API kľúč medzi apostrofy (raz); hráči ho už zadávať nebudú */
 const $=id=>document.getElementById(id);
+const kluc=()=>KLUC||$('kluc').value.trim();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const SEM_SK=[["Bratislava",48.15,17.11],["Košice",48.72,21.26],["Prešov",49.0,21.24],["Žilina",49.22,18.74],["Nitra",48.31,18.09],["Banská Bystrica",48.74,19.15],["Trnava",48.38,17.59],["Trenčín",48.89,18.04],["Poprad",49.06,20.3],["Martin",49.07,18.92],["Zvolen",48.58,19.13],["Michalovce",48.76,21.92],["Spišská Nová Ves",48.94,20.56],["Humenné",48.94,21.91],["Lučenec",48.33,19.67],["Praha",50.08,14.43],["Brno",49.2,16.61],["Ostrava",49.82,18.26],["Plzeň",49.75,13.38],["Liberec",50.77,15.06],["Olomouc",49.59,17.25],["České Budějovice",48.97,14.47],["Hradec Králové",50.21,15.83],["Ústí nad Labem",50.66,14.04],["Pardubice",50.04,15.78],["Zlín",49.23,17.67],["Jihlava",49.4,15.59],["Karlovy Vary",50.23,12.87],["Opava",49.94,17.9],["Tábor",49.41,14.68],["Znojmo",48.86,16.05],["Vsetín",49.34,17.99]],SEM_SV=[["Londýn",51.5,-0.12],["Paríž",48.86,2.35],["Madrid",40.42,-3.7],["Rím",41.9,12.5],["Berlín",52.52,13.4],["Varšava",52.23,21.01],["Budapešť",47.5,19.04],["Atény",37.98,23.73],["Štokholm",59.33,18.07],["Oslo",59.91,10.75],["Lisabon",38.72,-9.14],["Dublin",53.35,-6.26],["Istanbul",41.01,28.98],["Bukurešť",44.43,26.1],["Helsinki",60.17,24.94],["Viedeň",48.21,16.37],["Zürich",47.37,8.54],["Brusel",50.85,4.35],["Amsterdam",52.37,4.9],["Kodaň",55.68,12.57],["Sofia",42.7,23.32],["Záhreb",45.81,15.98],["Vilnius",54.69,25.28],["Reykjavík",64.15,-21.94],["New York",40.71,-74.0],["Chicago",41.88,-87.63],["Los Angeles",34.05,-118.24],["Dallas",32.78,-96.8],["Denver",39.74,-104.99],["Seattle",47.61,-122.33],["Toronto",43.65,-79.38],["Mexiko",19.43,-99.13],["Bogotá",4.71,-74.07],["Lima",-12.05,-77.04],["Santiago",-33.45,-70.67],["Buenos Aires",-34.6,-58.38],["São Paulo",-23.55,-46.63],["Kapské Mesto",-33.92,18.42],["Johannesburg",-26.2,28.05],["Nairobi",-1.29,36.82],["Tokio",35.68,139.69],["Osaka",34.69,135.5],["Soul",37.57,126.98],["Bangkok",13.76,100.5],["Kuala Lumpur",3.14,101.69],["Singapur",1.35,103.82],["Manila",14.6,120.98],["Jakarta",-6.2,106.85],["Tchaj-pej",25.03,121.57],["Sydney",-33.87,151.21],["Melbourne",-37.81,144.96],["Perth",-31.95,115.86],["Auckland",-36.85,174.76],["Ulanbátar",47.92,106.92],["Ammán",31.95,35.93],["Džajpur",26.91,75.79],["Kolombo",6.93,79.86]];
 const mapa=L.map('mapa',{worldCopyJump:true,zoomControl:false});
@@ -132,11 +134,12 @@ const sup=()=>hra==='bot'?'Bot':'Kamarát';
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
 const trv=t=>{const e=new Error(t);e.trvala=1;return e};
 /* ---------- kvóta Street View (len odhad v tomto prehliadači) ---------- */
-const LIMIT={dyn:4500,stat:9000};
+const LIMIT=KLUC?{dyn:200,stat:400}:{dyn:4500,stat:9000}; /* so zdieľaným kľúčom je limit na prehliadač nižší */
 const mesiac=()=>new Date().toISOString().slice(0,7);
 function pocet(){try{const o=JSON.parse(localStorage.getItem('geo-sv'));if(o&&o.m===mesiac())return o}catch(e){}return{m:mesiac(),dyn:0,stat:0}}
 function pridaj(k){const o=pocet();o[k]++;try{localStorage.setItem('geo-sv',JSON.stringify(o))}catch(e){}ukaz()}
 function ukaz(){
+  $('kbox').hidden=!!KLUC;
   const h=$('hra').value,pr=$('proti').value,ro=$('rola').value,multi=h==='multi',guest=multi&&pr==='kamarat'&&ro==='guest';
   $('multiBox').hidden=!multi;$('friendBox').hidden=!(multi&&pr==='kamarat');$('kod').hidden=!guest;
   $('gOblast').hidden=guest;$('gZdroj').hidden=guest;$('gLimit').hidden=multi;
@@ -153,7 +156,7 @@ document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{
 /* ---------- Google Street View ---------- */
 let gSlub=null,gChyba=false;
 function nacitajGoogle(){
-  const k=$('kluc').value.trim();
+  const k=kluc();
   if(!k)return Promise.reject(trv('Chýba API kľúč'));
   if(window.google&&google.maps&&google.maps.StreetViewService)return Promise.resolve();
   if(!gSlub)gSlub=new Promise((ok,zle)=>{
@@ -191,7 +194,7 @@ function ukazMiesto(m){
   if(cfg.z==='sv360'){zobrazPano(m);pripraveno()}
   else{
     $('foto').style.display='block';$('foto').onload=pripraveno;$('foto').onerror=()=>chyba('Obraz sa nenačítal');
-    $('foto').src='https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(m.pano)+'&heading='+m.h+'&pitch=0&fov=100&key='+encodeURIComponent($('kluc').value.trim());
+    $('foto').src='https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(m.pano)+'&heading='+m.h+'&pitch=0&fov=100&key='+encodeURIComponent(kluc());
   }
 }
 function pripraveno(){
@@ -430,7 +433,7 @@ addEventListener('resize',()=>mapa.invalidateSize());
 $('zvacsi').onclick=()=>{$('box').classList.toggle('velka');mapa.invalidateSize()};
 new ResizeObserver(()=>mapa.invalidateSize()).observe($('mapa'));
 $('hraj').onclick=()=>{
-  if(!$('kluc').value.trim()){$('kluc').focus();$('kluc').placeholder='Najprv vlož Google API kľúč';return}
+  if(!kluc()){$('kluc').focus();$('kluc').placeholder='Najprv vlož Google API kľúč';return}
   const multi=$('hra').value==='multi',pr=$('proti').value,ro=$('rola').value;
   cfg={rez:$('rezim').value,z:$('zdroj').value};
   if(!multi){hra='single';$('menu').hidden=true;start()}
