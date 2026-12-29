@@ -184,6 +184,16 @@ function jeVoda(lat,lng){return new Promise(res=>{
   im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/'+Z+'/'+ty+'/'+tx;
 })}
 const NEVHODNE=/ferry|boat|ship|cruise|vessel|harbou?r|marina|\bport\b|lake|\bsea\b|ocean|bay\b|river|canal|prievoz|\blo[dď]|plav/i;
+/* nadmorská výška bodu z Open-Meteo (zadarmo); pri chybe vráti null a miesto sa neodmietne */
+async function vyska(lat,lng){
+  try{
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);
+    const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+lat.toFixed(5)+'&longitude='+lng.toFixed(5),{signal:c.signal});
+    clearTimeout(t);const j=await r.json();
+    return j&&j.elevation&&typeof j.elevation[0]==='number'?j.elevation[0]:null;
+  }catch(e){return null}
+}
+const VRCHOL=/mount|\bmt\b|peak|summit|base camp|everest|glacier|trek|\bpass\b|štít|hrebe[ňn]/i;
 async function najdiMiesto(){
   const sk=cfg.rez==='skcz',sem=sk?SEM_SK:SEM_SV,sl=new google.maps.StreetViewService();
   for(let t=0;t<25;t++){
@@ -191,7 +201,11 @@ async function najdiMiesto(){
     const d=Math.sqrt(Math.random())*(sk?25:80),u=Math.random()*2*Math.PI;
     const lat=s[1]+d*Math.cos(u)/111,lng=s[2]+d*Math.sin(u)/(111*Math.cos(s[1]*Math.PI/180));
     const r=await new Promise(res=>sl.getPanorama({location:{lat,lng},radius:sk?5000:10000,sources:[google.maps.StreetViewSource.OUTDOOR],preference:google.maps.StreetViewPreference.NEAREST},(x,st)=>res(st==='OK'?x:null)));
-    if(r&&/Google/.test(r.copyright||'')&&!(r.links&&r.links.length===0)&&!NEVHODNE.test(r.location.description||'')&&!(await jeVoda(r.location.latLng.lat(),r.location.latLng.lng())))return{pano:r.location.pano,lat:r.location.latLng.lat(),lng:r.location.latLng.lng(),nazov:r.location.description||('okolie: '+s[0])};
+    if(r&&/Google/.test(r.copyright||'')&&!(r.links&&r.links.length===0)&&!NEVHODNE.test(r.location.description||'')&&!VRCHOL.test(r.location.description||'')&&!(await jeVoda(r.location.latLng.lat(),r.location.latLng.lng()))){
+      const v=await vyska(r.location.latLng.lat(),r.location.latLng.lng());
+      if(v!==null&&v>(sk?1500:(d>10?2200:4500)))continue;
+      return{pano:r.location.pano,lat:r.location.latLng.lat(),lng:r.location.latLng.lng(),nazov:r.location.description||('okolie: '+s[0])};
+    }
   }
   throw new Error('Nenašlo sa vhodné miesto');
 }
