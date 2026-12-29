@@ -74,7 +74,7 @@ body.vysledok #box{left:0}body.vysledok #box #mapa{display:block}}
 <svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#35d0ba" stroke-width="3"/><ellipse cx="32" cy="32" rx="11" ry="26" fill="none" stroke="#35d0ba" stroke-opacity=".5" stroke-width="2"/><path d="M8 32h48" stroke="#35d0ba" stroke-opacity=".5" stroke-width="2"/><path d="M32 12c-6.6 0-11 4.7-11 10.4C21 31 32 43 32 43s11-12 11-20.6C43 16.7 38.600 12 32 12z" fill="#ffb020"/><circle cx="32" cy="22.500" r="4" fill="#0b1620"/></svg>
 <h1>Kde to je?</h1><p class="pod">Päť kôl. Jedno miesto. Jeden tip na mape.</p>
 <label>Oblasť</label><div class="seg" data-for="rezim"><button class="on" data-v="svet">Svet</button><button data-v="skcz">SK + CZ</button></div>
-<label>Zdroj obrazu</label><div class="seg" data-for="zdroj"><button class="on" data-v="sv360">Street View 360°</button><button data-v="svstat">Street View statický</button></div>
+<label>Zdroj obrazu</label><div class="seg" data-for="zdroj"><button class="on" data-v="sv360">No Move</button><button data-v="svstat">NMZP</button></div>
 <div id="kbox"><input id="kluc" placeholder="Google API kľúč" autocomplete="off" spellcheck="false"><small id="pocet"></small><small>Kľúč ostane len v tvojom prehliadači. Street View je bez pohybu (No Move). Hra sa zastaví, keď sa vyčerpá mesačný limit v tomto prehliadači. <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener">Ako získať kľúč</a></small></div>
 <label>Čas na kolo</label><div class="seg" data-for="limit"><button class="on" data-v="0">Bez limitu</button><button data-v="120">2 min</button><button data-v="60">1 min</button><button data-v="30">30 s</button></div>
 <input type="hidden" id="rezim" value="svet"><input type="hidden" id="zdroj" value="sv360"><input type="hidden" id="limit" value="0">
@@ -96,7 +96,7 @@ const mesiac=()=>new Date().toISOString().slice(0,7);
 function pocet(){try{const o=JSON.parse(localStorage.getItem('geo-sv'));if(o&&o.m===mesiac())return o}catch(e){}return{m:mesiac(),dyn:0,stat:0}}
 function pridaj(k){const o=pocet();o[k]++;try{localStorage.setItem('geo-sv',JSON.stringify(o))}catch(e){}ukaz()}
 function ukaz(){
-  const o=pocet();$('pocet').textContent=`Tento mesiac odhadom: 360° ${o.dyn}/${LIMIT.dyn} · statické ${o.stat}/${LIMIT.stat}`;
+  const o=pocet();$('pocet').textContent=`Tento mesiac odhadom: No Move ${o.dyn}/${LIMIT.dyn} · NMZP ${o.stat}/${LIMIT.stat}`;
 }
 try{$('kluc').value=localStorage.getItem('geo-kluc')||''}catch(e){}
 $('kluc').oninput=()=>{try{localStorage.setItem('geo-kluc',$('kluc').value.trim())}catch(e){}};
