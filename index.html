@@ -160,7 +160,7 @@ function nacitajGoogle(){
   if(!k)return Promise.reject(trv('Chýba API kľúč'));
   if(window.google&&google.maps&&google.maps.StreetViewService)return Promise.resolve();
   if(!gSlub)gSlub=new Promise((ok,zle)=>{
-    window.__gm=ok;window.gm_authFailure=()=>{gChyba=true};
+    window.__gm=ok;window.gm_authFailure=()=>{gChyba=true;if(!hotovo)chyba('Google kľúč nefunguje: skontroluj povolené API a adresu stránky v obmedzeniach kľúča',1)};
     const s=document.createElement('script');
     s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(k)+'&v=weekly&callback=__gm';
     s.onerror=()=>{gSlub=null;zle(trv('Google sa nepodarilo načítať'))};
@@ -184,7 +184,18 @@ function zobrazPano(m){
   $('foto').style.display='none';$('foto').removeAttribute('src');
   const e=$('pano');e.innerHTML='';e.style.display='block';
   pano=new google.maps.StreetViewPanorama(e,{pano:m.pano,pov:{heading:m.h,pitch:0},zoom:1,addressControl:false,linksControl:false,clickToGo:false,fullscreenControl:false,enableCloseButton:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,panControl:false,imageDateControl:false,disableDoubleClickZoom:true,zoomControl:true,zoomControlOptions:{position:google.maps.ControlPosition.LEFT_CENTER}});
-  pano.addListener('pano_changed',()=>{if(pano&&pano.getPano()!==m.pano)pano.setPano(m.pano)});
+  const moja=pano;let domov=null;
+  pano.addListener('pano_changed',()=>{
+    if(pano!==moja)return;
+    const g=moja.getPano();
+    if(!domov){domov=g;return}
+    if(g&&g!==domov)moja.setPano(domov);
+  });
+  setTimeout(()=>{
+    if(pano!==moja||hotovo)return;
+    let st='';try{st=moja.getStatus()}catch(e){}
+    if(st&&st!=='OK')chyba('Street View sa nenačítal (stav: '+st+'). Skontroluj API a kľúč.',1);
+  },8000);
 }
 $('pano').addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.stopPropagation();e.preventDefault()}},true);
 function ukazMiesto(m){
