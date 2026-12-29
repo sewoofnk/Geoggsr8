@@ -309,17 +309,17 @@ function posun(lat,lng,km,br){
 function vyhodnot(){
   if(hotovo)return;
   hotovo=true;clearInterval(casovac);clearTimeout(botTimer);$('hCas').textContent='–';
-  const[,nazov,lat,lng]=kola[i],ciel=L.latLng(lat,lng),sk=cfg.rez==='skcz',skala=sk?100:2000;
-  const km=tip?mapa.distance(tip,ciel)/1000:null,b=tip?Math.round(5000*Math.exp(-km/skala)):0;
+  const[,nazov,lat,lng]=kola[i],ciel=L.latLng(lat,lng),sk=cfg.rez==='skcz',DMAX=sk?900:20015,skala=(DMAX-.005)/Math.log(5000),bod=k=>k<=.005?5000:Math.max(1,Math.round(5000*Math.exp(-(k-.005)/skala))),kmZ=b=>.005-skala*Math.log(Math.max(1,b)/5000);
+  const km=tip?mapa.distance(tip,ciel)/1000:null,b=tip?bod(km):0;
   let kmO=null,bO=0;
   if(hra==='bot'){
     /* bot sa dolaďuje tak, aby mal asi 45 % šancu vyhrať celú hru */
     const cil2=body+b+botMargin*(i+1)/5-bodyO+gauss()*(i<4?500:150);
-    bO=Math.round(Math.min(5000,Math.max(0,cil2)));
-    kmO=bO>0?-skala*Math.log(bO/5000):skala*6;
+    bO=Math.round(Math.min(5000,Math.max(1,cil2)));
+    kmO=Math.min(DMAX,kmZ(bO));
     oppTip=posun(lat,lng,kmO,Math.random()*360);
   }else if(hra!=='single'&&oppTip){
-    kmO=mapa.distance(L.latLng(oppTip[0],oppTip[1]),ciel)/1000;bO=Math.round(5000*Math.exp(-kmO/skala));
+    kmO=mapa.distance(L.latLng(oppTip[0],oppTip[1]),ciel)/1000;bO=bod(kmO);
   }
   body+=b;bodyO+=bO;historia.push([nazov,b,bO]);hud();
   document.body.classList.add('vysledok');mapa.invalidateSize();
