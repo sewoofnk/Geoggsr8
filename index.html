@@ -166,7 +166,7 @@ body:has(#menu[hidden]) #nav{display:none}
 <div id="gZdroj"><label>Zdroj obrazu</label><div class="seg" data-for="zdroj"><button class="on" data-v="sv360">No Move</button><button data-v="svstat">NMZP</button></div></div>
 <div id="kbox"><input id="kluc" placeholder="Google API kľúč" autocomplete="off" spellcheck="false"><small id="pocet"></small><small>Kľúč ostane len v tvojom prehliadači. Street View je bez pohybu. Hra sa zastaví, keď sa vyčerpá mesačný limit v tomto prehliadači. V multi s kamarátom potrebuje kľúč každý. <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener">Ako získať kľúč</a></small></div>
 <div id="profil" style="margin-top:12px"><label>Profil na všetkých zariadeniach</label><small id="syncInfo" style="display:block;color:var(--mut);font-size:12px;margin:4px 0 8px"></small><div id="pBtn" style="display:flex;gap:8px"><button id="pVytvor" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Vytvoriť profil</button><button id="pPripoj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Pripojiť profil</button></div><div id="pKod" hidden><input id="pKodTxt" readonly style="width:100%;margin-bottom:8px;font-size:12px"><div style="display:flex;gap:8px"><button id="pKopiruj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Kopírovať kód</button><button id="pOdpoj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Odpojiť</button></div></div></div>
-<div id="zbierka" style="margin-top:12px"><label>Zbierka miest</label><small id="poolInfo" style="display:block;color:var(--mut);font-size:12px;margin:4px 0 8px"></small><div style="display:flex;gap:8px"><button id="nazbieraj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Nazbierať 50 miest</button><button id="exportuj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Exportovať</button></div></div>
+<div id="zbierka" hidden style="margin-top:12px"><label>Zbierka miest</label><small id="poolInfo" style="display:block;color:var(--mut);font-size:12px;margin:4px 0 8px"></small><div style="display:flex;gap:8px"><button id="nazbieraj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Nazbierať 50 miest</button></div></div>
 <div id="gLimit"><label>Čas na kolo</label><div class="seg" data-for="limit"><button class="on" data-v="0">Bez limitu</button><button data-v="120">2 min</button><button data-v="60">1 min</button><button data-v="30">30 s</button></div></div>
 <input type="hidden" id="hra" value="single"><input type="hidden" id="proti" value="bot"><input type="hidden" id="rola" value="host"><input type="hidden" id="rezim" value="svet"><input type="hidden" id="zdroj" value="sv360"><input type="hidden" id="limit" value="0">
 <button id="rebBtn" class="btn sek" style="width:100%;margin-bottom:10px">Rebríček</button>
@@ -206,7 +206,7 @@ function ukaz(){
   $('hraj').textContent=!multi?'Začať hru':pr==='bot'?'Začať hru s botom':ro==='host'?'Vytvoriť miestnosť':'Pripojiť sa';
   const o=pocet();$('pocet').textContent=`Tento mesiac odhadom: No Move ${o.dyn}/${LIMIT.dyn} · NMZP ${o.stat}/${LIMIT.stat}`;
 }
-$('nazbieraj').onclick=()=>{if(zbiera){zbiera=false;return}nazbieraj(50)};$('exportuj').onclick=exportuj;
+$('nazbieraj').onclick=()=>{if(zbiera){zbiera=false;return}nazbieraj(50)};
 try{$('kluc').value=localStorage.getItem('geo-kluc')||''}catch(e){}
 $('kluc').oninput=()=>{try{localStorage.setItem('geo-kluc',$('kluc').value.trim())}catch(e){}};
 document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{
@@ -293,11 +293,6 @@ async function nazbieraj(n){
   }catch(e){alert('Najprv musí fungovať Google kľúč: '+(e&&e.message||e))}
   zbiera=false;bt.textContent='Nazbierať 50 miest';poolInfo();
 }
-function exportuj(){
-  const a=poolMoj();if(!a.length){alert('Zbierka je zatiaľ prázdna. Najprv stlač Nazbierať.');return}
-  const b=new Blob([JSON.stringify(a)],{type:'application/json'}),u=URL.createObjectURL(b),l=document.createElement('a');
-  l.href=u;l.download='miesta.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-}
 poolInfo();
 async function najdiMiesto(live){
   const sk=cfg.rez==='skcz',sem=sk?SEM_SK:SEM_SV,sl=new google.maps.StreetViewService();
@@ -373,7 +368,7 @@ function statUloz(vyhra,dr){const s=lsGet('geo-stat',{h:0,v:0,r:0});s.h=(s.h||0)
 function syncInfo(t){const e=$('syncInfo');if(e)e.textContent=t}
 function syncUI(){
   const k=lsGet('geo-kod',null);
-  $('pBtn').hidden=!!k;$('pKod').hidden=!k;
+  $('pBtn').hidden=!!k;$('pKod').hidden=!k;$('zbierka').hidden=!k;
   if(k)$('pKodTxt').value=k;
   syncInfo(k?'Profil je pripojený. Pokrok sa ukladá automaticky.':'Bez profilu sa pokrok ukladá len v tomto zariadení.');
 }
