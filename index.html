@@ -10,7 +10,7 @@
 body{margin:0;height:100dvh;overflow:hidden;background:#000;color:var(--text);font-family:"Fredoka","Baloo 2","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 #scena{position:fixed;inset:0;overflow:hidden;background:#05090d;touch-action:none;cursor:grab}
 #foto{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;display:block}
-#pano{position:fixed;inset:0;z-index:1;display:none;background:#05090d}
+#pano{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:1;display:none;background:#05090d}
 .glass{background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r)}
 #hud{position:fixed;z-index:1000;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;padding:6px 4px}
 #hud div{padding:2px 16px;text-align:center;min-width:64px}#hud div+div{border-left:1px solid var(--line)}
@@ -182,7 +182,7 @@ async function najdiMiesto(){
 function skryPano(){$('pano').style.display='none';$('pano').innerHTML='';pano=null}
 function zobrazPano(m){
   $('foto').style.display='none';$('foto').removeAttribute('src');
-  const e=$('pano');e.innerHTML='';e.style.display='block';
+  const e=$('pano');e.innerHTML='';e.style.display='block';e.style.width=window.innerWidth+'px';e.style.height=window.innerHeight+'px';
   pano=new google.maps.StreetViewPanorama(e,{pano:m.pano,pov:{heading:m.h,pitch:0},zoom:1,visible:true,addressControl:false});
   pano.setOptions({linksControl:false,clickToGo:false,fullscreenControl:false,enableCloseButton:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,panControl:false,imageDateControl:false,disableDoubleClickZoom:true,zoomControl:true,zoomControlOptions:{position:google.maps.ControlPosition.LEFT_CENTER}});
   google.maps.event.trigger(pano,'resize');
@@ -199,6 +199,7 @@ function zobrazPano(m){
     if(st&&st!=='OK')chyba('Street View sa nenačítal (stav: '+st+'). Skontroluj API a kľúč.',1);
   },8000);
 }
+window.addEventListener('resize',()=>{const e=$('pano');if(e.style.display==='block'){e.style.width=window.innerWidth+'px';e.style.height=window.innerHeight+'px';if(pano)google.maps.event.trigger(pano,'resize')}});
 $('pano').addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.stopPropagation();e.preventDefault()}},true);
 function ukazMiesto(m){
   const kl=cfg.z==='sv360'?'dyn':'stat';
