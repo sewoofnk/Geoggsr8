@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kde to je?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-:root{--bg:#0b1620;--panel:rgba(11,24,35,.86);--line:rgba(255,255,255,.13);--acc:#ffb020;--acc2:#35d0ba;--text:#eaf2f7;--mut:#8fa8b9;--r:16px}
+:root{--bg:#1b1470;--panel:rgba(31,22,112,.9);--line:rgba(255,255,255,.2);--acc:#ffd23f;--acc2:#8be02f;--pink:#ff4fa3;--text:#fff;--mut:#bdb4ff;--r:18px}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;overflow:hidden;background:#000;color:var(--text);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;height:100dvh;overflow:hidden;background:#000;color:var(--text);font-family:"Fredoka","Baloo 2","Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 #scena{position:fixed;inset:0;overflow:hidden;background:#05090d;touch-action:none;cursor:grab}
 #foto{width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;display:block}
 #pano{position:fixed;inset:0;z-index:1;display:none;background:#05090d}
@@ -26,14 +27,14 @@ body{margin:0;height:100dvh;overflow:hidden;background:#000;color:var(--text);fo
 #pruh{height:10px;background:rgba(255,255,255,.12);border-radius:9px;max-width:460px;margin:8px auto 0;overflow:hidden}
 #pruh i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .9s cubic-bezier(.2,.8,.2,1)}
 .lis{max-width:460px;margin:8px auto 0;text-align:left;font-size:14px}
-.lis div{display:grid;grid-template-columns:1fr 54px;gap:2px 10px;padding:5px 0;border-top:1px solid var(--line)}
+.lis div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:5px 0;border-top:1px solid var(--line)}
 .lis i{grid-column:1/3;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--acc2),var(--acc));display:block}
 #spodok{display:flex;flex-direction:column;gap:8px}
 #info{padding:8px 12px;text-align:center;font-size:14px}#info[hidden]{display:none}
 button{font:inherit}
-.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(180deg,#ffc24d,var(--acc));color:#2a1a00;box-shadow:0 4px 0 #b57400}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b57400}
-.btn:disabled{background:#3a4a56;color:#8fa0ad;box-shadow:none;cursor:not-allowed}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:16px;cursor:pointer;background:linear-gradient(180deg,#b4f55a,#7ed321);color:#16104d;box-shadow:0 5px 0 #4c8a0f;letter-spacing:.02em}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #4c8a0f}
+.btn:disabled{background:#4a3f9a;color:#a9a0e8;box-shadow:none;cursor:not-allowed}
 #zvacsi{display:none;background:var(--panel);color:var(--text);box-shadow:none;border:1px solid var(--line)}
 body.vysledok #box{inset:0;width:100%;height:100%;gap:0;transition:none;padding:0}
 body.vysledok #mapa{border-radius:0;border:0;order:2}
@@ -42,8 +43,8 @@ body.vysledok #spodok{order:3;padding:10px 14px max(14px,env(safe-area-inset-bot
 body.vysledok #btn{min-width:240px}
 body.vysledok #zvacsi,body.vysledok #domov,body.vysledok #hud{display:none}
 body.vysledok #panelVysledku{max-height:46dvh;overflow:auto}
-#menu{position:fixed;inset:0;z-index:2000;display:flex;align-items:safe center;justify-content:center;padding:18px;overflow:auto;
-background:radial-gradient(60% 55% at 78% 12%,rgba(53,208,186,.22),transparent),radial-gradient(55% 55% at 8% 95%,rgba(255,176,32,.16),transparent),var(--bg)}
+#menu{position:fixed;inset:0;z-index:2000;display:flex;align-items:safe center;justify-content:center;padding:78px 18px 18px;overflow:auto;
+background-color:#2b1fa8;background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1.6px),linear-gradient(115deg,#ff4fa3 0%,#b04bff 36%,#3b2bd6 62%,#1b1470 100%);background-size:90px 90px,auto}
 #menu[hidden]{display:none}
 .karta{width:100%;max-width:470px;padding:26px 24px;margin:auto}
 .karta svg{display:block;margin:0 auto 6px}
@@ -52,9 +53,9 @@ background:radial-gradient(60% 55% at 78% 12%,rgba(53,208,186,.22),transparent),
 .karta label{display:block;font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--mut);margin:14px 0 6px;text-transform:uppercase}
 .seg{display:flex;gap:4px;background:rgba(0,0,0,.28);padding:4px;border-radius:13px}
 .seg button{flex:1;border:0;border-radius:10px;padding:10px 6px;background:transparent;color:var(--mut);font-weight:700;font-size:14px;cursor:pointer}
-.seg button.on{background:var(--acc2);color:#04231e}
+.seg button.on{background:var(--acc);color:#2a1d00}
 #kbox{margin-top:10px}#kbox[hidden]{display:none}
-#kluc{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--text);font-size:15px}
+#kluc,#kod{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--text);font-size:15px}
 #kbox small{display:block;color:var(--mut);margin-top:6px;font-size:12px;line-height:1.4}#kbox a{color:var(--acc2)}
 #hraj{width:100%;margin-top:20px;font-size:18px}
 #pomoc{color:var(--mut);font-size:12px;text-align:center;margin:12px 0 0}
@@ -62,40 +63,84 @@ background:radial-gradient(60% 55% at 78% 12%,rgba(53,208,186,.22),transparent),
 body.vysledok #box{left:0}body.vysledok #box #mapa{display:block}}
 @media(max-width:420px){#hud div{padding:2px 10px;min-width:54px}#hud b{font-size:16px}.karta h1{font-size:32px}.karta{padding:20px 16px}#panelVysledku .rb{font-size:38px}}
 @media(max-height:520px){.karta svg{display:none}.karta h1{font-size:26px}.pod{margin-bottom:6px}#box.velka{height:calc(100dvh - 80px)!important}}
+#kod{margin-top:8px;text-transform:uppercase;letter-spacing:.25em;text-align:center;font-weight:800;font-size:20px}#kod[hidden]{display:none}
+.karta [hidden]{display:none!important}
+.sek{background:var(--panel);color:var(--text);box-shadow:none;border:1px solid var(--line)}.sek:active{box-shadow:none}
+#menuBtn{display:none}body.vysledok #menuBtn{display:block;min-width:240px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:6px auto 0}
+.duel div{padding:8px;border-radius:12px;border:1px solid var(--line)}.duel .vit{border-color:var(--acc);background:rgba(255,176,32,.12)}
+.duel small{display:block;color:var(--mut);font-weight:800;letter-spacing:.1em;font-size:11px}.duel b{display:block;font-size:30px;color:var(--acc);font-variant-numeric:tabular-nums}.duel span{font-size:13px}
+#cakaj{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;background:rgba(5,9,13,.82);padding:18px}#cakaj[hidden]{display:none}
+#cakaj .karta{text-align:center}#cText{font-size:17px;line-height:1.5;margin:0 0 16px}
+#nav{position:fixed;top:0;left:0;right:0;z-index:2050;display:flex;align-items:center;gap:14px;padding:10px 16px;background:rgba(20,12,90,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body:has(#menu[hidden]) #nav{display:none}
+#nav b{font-size:24px;letter-spacing:-.01em;color:var(--acc)}
+#nav .seg{background:transparent;padding:0;gap:6px;margin-left:10px}
+#nav .seg button{white-space:nowrap;padding:10px 20px;border-radius:12px;font-size:16px;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:rgba(255,255,255,.08)}
+#nav .seg button.on{background:var(--acc);color:#2a1d00}
+@media(max-width:560px){#nav b{display:none}#nav .seg{margin-left:0;width:100%}#nav .seg button{flex:1}}
+#intro{position:fixed;inset:0;z-index:2200;display:none;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-align:center;background:linear-gradient(115deg,#ff4fa3 0 49.6%,#2b1fa8 50%)}
+#intro.on{display:flex}
+#introTop{position:absolute;top:5vh;left:0;right:0}
+#introTop h2{margin:0;font-size:clamp(36px,6vw,66px);text-shadow:0 4px 0 rgba(0,0,0,.25)}
+#introTop p{margin:2px 0;font-weight:700;color:var(--acc);font-size:clamp(20px,3vw,28px)}#introTop small{display:block;opacity:.9;font-size:16px}
+.pk{position:absolute;top:56%;transform:translateY(-50%);width:min(300px,38vw);padding:0 14px 14px;border-radius:20px;background:rgba(27,20,112,.95);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#pk1{left:8vw}#pk2{right:8vw}
+.pk svg{display:block;margin:-52px auto 4px;width:104px;height:104px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.pk h3{margin:0 0 10px;font-size:22px}
+.pk .st{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pk .st div{background:rgba(0,0,0,.28);border-radius:12px;padding:8px 4px}
+.pk .st b{display:block;font-size:22px}.pk .st small{color:var(--mut);font-size:12px;line-height:1.2;display:block}
+#introN{font-size:clamp(80px,15vw,160px);font-weight:700;line-height:1;text-shadow:0 0 34px rgba(255,255,255,.75);animation:pulz 1s ease-out infinite}
+@keyframes pulz{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}
+#introMid small{display:block;font-weight:700;font-size:20px;letter-spacing:.2em}
+@media(max-width:700px){#introMid{position:absolute;top:26%}.pk{width:44vw;padding:0 8px 10px;top:66%}#pk1{left:3vw}#pk2{right:3vw}.pk svg{width:70px;height:70px;margin-top:-38px}.pk h3{font-size:17px}.pk .st b{font-size:16px}#introN{font-size:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="scena"><img id="foto" alt="Hádané miesto"></div>
 <div id="pano"></div>
 <button id="domov" class="glass">☰ Menu</button>
-<div id="hud" class="glass"><div><small>KOLO</small><b id="hKolo">1/5</b></div><div><small>SKÓRE</small><b id="hSkore">0</b></div><div><small>ČAS</small><b id="hCas">–</b></div></div>
+<div id="hud" class="glass"><div><small>KOLO</small><b id="hKolo">1/5</b></div><div><small>SKÓRE</small><b id="hSkore">0</b></div><div id="hS" hidden><small id="hSl">SÚPER</small><b id="hSv">0</b></div><div><small>ČAS</small><b id="hCas">–</b></div></div>
 <div id="box"><div id="panelVysledku" class="glass"></div><div id="mapa"></div>
-<div id="spodok"><div id="info" class="glass"></div><button id="zvacsi" class="btn">Mapa / obraz</button><button id="btn" class="btn" disabled>Potvrdiť tip</button></div></div>
-<div id="menu"><div class="karta glass">
-<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#35d0ba" stroke-width="3"/><ellipse cx="32" cy="32" rx="11" ry="26" fill="none" stroke="#35d0ba" stroke-opacity=".5" stroke-width="2"/><path d="M8 32h48" stroke="#35d0ba" stroke-opacity=".5" stroke-width="2"/><path d="M32 12c-6.6 0-11 4.7-11 10.4C21 31 32 43 32 43s11-12 11-20.6C43 16.7 38.600 12 32 12z" fill="#ffb020"/><circle cx="32" cy="22.500" r="4" fill="#0b1620"/></svg>
+<div id="spodok"><div id="info" class="glass"></div><button id="zvacsi" class="btn">Mapa / obraz</button><button id="btn" class="btn" disabled>Potvrdiť tip</button><button id="menuBtn" class="btn sek">Menu</button></div></div>
+<div id="menu"><div id="nav"><b>Kde to je?</b><div class="seg" data-for="hra"><button class="on" data-v="single">Jeden hráč</button><button data-v="multi">Multi</button></div></div><div class="karta glass">
+<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="32" cy="32" rx="11" ry="26" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M8 32h48" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M32 12c-6.6 0-11 4.7-11 10.4C21 31 32 43 32 43s11-12 11-20.6C43 16.7 38.600 12 32 12z" fill="#ffd23f"/><circle cx="32" cy="22.500" r="4" fill="#1b1470"/></svg>
 <h1>Kde to je?</h1><p class="pod">Päť kôl. Jedno miesto. Jeden tip na mape.</p>
-<label>Oblasť</label><div class="seg" data-for="rezim"><button class="on" data-v="svet">Svet</button><button data-v="skcz">SK + CZ</button></div>
-<label>Zdroj obrazu</label><div class="seg" data-for="zdroj"><button class="on" data-v="sv360">No Move</button><button data-v="svstat">NMZP</button></div>
-<div id="kbox"><input id="kluc" placeholder="Google API kľúč" autocomplete="off" spellcheck="false"><small id="pocet"></small><small>Kľúč ostane len v tvojom prehliadači. Street View je bez pohybu (No Move). Hra sa zastaví, keď sa vyčerpá mesačný limit v tomto prehliadači. <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener">Ako získať kľúč</a></small></div>
-<label>Čas na kolo</label><div class="seg" data-for="limit"><button class="on" data-v="0">Bez limitu</button><button data-v="120">2 min</button><button data-v="60">1 min</button><button data-v="30">30 s</button></div>
-<input type="hidden" id="rezim" value="svet"><input type="hidden" id="zdroj" value="sv360"><input type="hidden" id="limit" value="0">
+<div id="multiBox" hidden><label>Súper</label><div class="seg" data-for="proti"><button class="on" data-v="bot">Bot</button><button data-v="kamarat">Kamarát</button></div>
+<div id="friendBox" hidden><div class="seg" style="margin-top:8px" data-for="rola"><button class="on" data-v="host">Vytvoriť hru</button><button data-v="guest">Pripojiť sa</button></div><input id="kod" placeholder="Kód miestnosti" maxlength="5" autocomplete="off" spellcheck="false" hidden></div></div>
+<div id="gOblast"><label>Oblasť</label><div class="seg" data-for="rezim"><button class="on" data-v="svet">Svet</button><button data-v="skcz">SK + CZ</button></div></div>
+<div id="gZdroj"><label>Zdroj obrazu</label><div class="seg" data-for="zdroj"><button class="on" data-v="sv360">No Move</button><button data-v="svstat">NMZP</button></div></div>
+<div id="kbox"><input id="kluc" placeholder="Google API kľúč" autocomplete="off" spellcheck="false"><small id="pocet"></small><small>Kľúč ostane len v tvojom prehliadači. Street View je bez pohybu. Hra sa zastaví, keď sa vyčerpá mesačný limit v tomto prehliadači. V multi s kamarátom potrebuje kľúč každý. <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener">Ako získať kľúč</a></small></div>
+<div id="gLimit"><label>Čas na kolo</label><div class="seg" data-for="limit"><button class="on" data-v="0">Bez limitu</button><button data-v="120">2 min</button><button data-v="60">1 min</button><button data-v="30">30 s</button></div></div>
+<input type="hidden" id="hra" value="single"><input type="hidden" id="proti" value="bot"><input type="hidden" id="rola" value="host"><input type="hidden" id="rezim" value="svet"><input type="hidden" id="zdroj" value="sv360"><input type="hidden" id="limit" value="0">
 <button id="hraj" class="btn">Začať hru</button>
 <p id="pomoc">PC: koliesko približuje · Enter alebo medzerník potvrdí · M zväčší mapu · Esc menu</p>
 </div></div>
+<div id="intro"><div id="introTop"><h2 id="iKolo">Kolo 1</h2><p id="iMod"></p><small id="iReg"></small></div><div class="pk" id="pk1"></div><div id="introMid"><div id="introN">3</div><small>VS</small></div><div class="pk" id="pk2"></div></div>
+<div id="cakaj" hidden><div class="karta glass"><p id="cText"></p><button id="cZrus" class="btn sek">Zrušiť</button></div></div>
 
 <script>
 
 const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const SEM_SK=[["Bratislava",48.15,17.11],["Košice",48.72,21.26],["Prešov",49.0,21.24],["Žilina",49.22,18.74],["Nitra",48.31,18.09],["Banská Bystrica",48.74,19.15],["Trnava",48.38,17.59],["Trenčín",48.89,18.04],["Poprad",49.06,20.3],["Martin",49.07,18.92],["Zvolen",48.58,19.13],["Michalovce",48.76,21.92],["Spišská Nová Ves",48.94,20.56],["Humenné",48.94,21.91],["Lučenec",48.33,19.67],["Praha",50.08,14.43],["Brno",49.2,16.61],["Ostrava",49.82,18.26],["Plzeň",49.75,13.38],["Liberec",50.77,15.06],["Olomouc",49.59,17.25],["České Budějovice",48.97,14.47],["Hradec Králové",50.21,15.83],["Ústí nad Labem",50.66,14.04],["Pardubice",50.04,15.78],["Zlín",49.23,17.67],["Jihlava",49.4,15.59],["Karlovy Vary",50.23,12.87],["Opava",49.94,17.9],["Tábor",49.41,14.68],["Znojmo",48.86,16.05],["Vsetín",49.34,17.99]],SEM_SV=[["Londýn",51.5,-0.12],["Paríž",48.86,2.35],["Madrid",40.42,-3.7],["Rím",41.9,12.5],["Berlín",52.52,13.4],["Varšava",52.23,21.01],["Budapešť",47.5,19.04],["Atény",37.98,23.73],["Štokholm",59.33,18.07],["Oslo",59.91,10.75],["Lisabon",38.72,-9.14],["Dublin",53.35,-6.26],["Istanbul",41.01,28.98],["Bukurešť",44.43,26.1],["Helsinki",60.17,24.94],["Viedeň",48.21,16.37],["Zürich",47.37,8.54],["Brusel",50.85,4.35],["Amsterdam",52.37,4.9],["Kodaň",55.68,12.57],["Sofia",42.7,23.32],["Záhreb",45.81,15.98],["Vilnius",54.69,25.28],["Reykjavík",64.15,-21.94],["New York",40.71,-74.0],["Chicago",41.88,-87.63],["Los Angeles",34.05,-118.24],["Dallas",32.78,-96.8],["Denver",39.74,-104.99],["Seattle",47.61,-122.33],["Toronto",43.65,-79.38],["Mexiko",19.43,-99.13],["Bogotá",4.71,-74.07],["Lima",-12.05,-77.04],["Santiago",-33.45,-70.67],["Buenos Aires",-34.6,-58.38],["São Paulo",-23.55,-46.63],["Kapské Mesto",-33.92,18.42],["Johannesburg",-26.2,28.05],["Nairobi",-1.29,36.82],["Tokio",35.68,139.69],["Osaka",34.69,135.5],["Soul",37.57,126.98],["Bangkok",13.76,100.5],["Kuala Lumpur",3.14,101.69],["Singapur",1.35,103.82],["Manila",14.6,120.98],["Jakarta",-6.2,106.85],["Tchaj-pej",25.03,121.57],["Sydney",-33.87,151.21],["Melbourne",-37.81,144.96],["Perth",-31.95,115.86],["Auckland",-36.85,174.76],["Ulanbátar",47.92,106.92],["Ammán",31.95,35.93],["Džajpur",26.91,75.79],["Kolombo",6.93,79.86]];
 const mapa=L.map('mapa',{worldCopyJump:true,zoomControl:false});
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(mapa);
 const vrstva=L.layerGroup().addTo(mapa);
-let kola=[],i=0,body=0,tip,hotovo,nacitane,token=0,casovac,historia=[],pano=null;
+let kola=[],i=0,body=0,bodyO=0,tip,hotovo,nacitane,token=0,casovac,historia=[],pano=null;
+let hra='single',cfg={rez:'svet',z:'sv360'},myDone=false,oppDone=false,oppTip=null,botMargin=0,botTimer=null,peer=null,conn=null;
+const sup=()=>hra==='bot'?'Bot':'Kamarát';
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const trv=t=>{const e=new Error(t);e.trvala=1;return e};
 /* ---------- kvóta Street View (len odhad v tomto prehliadači) ---------- */
 const LIMIT={dyn:4500,stat:9000};
 const mesiac=()=>new Date().toISOString().slice(0,7);
 function pocet(){try{const o=JSON.parse(localStorage.getItem('geo-sv'));if(o&&o.m===mesiac())return o}catch(e){}return{m:mesiac(),dyn:0,stat:0}}
 function pridaj(k){const o=pocet();o[k]++;try{localStorage.setItem('geo-sv',JSON.stringify(o))}catch(e){}ukaz()}
 function ukaz(){
+  const h=$('hra').value,pr=$('proti').value,ro=$('rola').value,multi=h==='multi',guest=multi&&pr==='kamarat'&&ro==='guest';
+  $('multiBox').hidden=!multi;$('friendBox').hidden=!(multi&&pr==='kamarat');$('kod').hidden=!guest;
+  $('gOblast').hidden=guest;$('gZdroj').hidden=guest;$('gLimit').hidden=multi;
+  $('hraj').textContent=!multi?'Začať hru':pr==='bot'?'Začať hru s botom':ro==='host'?'Vytvoriť miestnosť':'Pripojiť sa';
   const o=pocet();$('pocet').textContent=`Tento mesiac odhadom: No Move ${o.dyn}/${LIMIT.dyn} · NMZP ${o.stat}/${LIMIT.stat}`;
 }
 try{$('kluc').value=localStorage.getItem('geo-kluc')||''}catch(e){}
@@ -109,19 +154,19 @@ document.querySelectorAll('.seg').forEach(g=>g.onclick=e=>{
 let gSlub=null,gChyba=false;
 function nacitajGoogle(){
   const k=$('kluc').value.trim();
-  if(!k)return Promise.reject(new Error('Chýba API kľúč'));
+  if(!k)return Promise.reject(trv('Chýba API kľúč'));
   if(window.google&&google.maps&&google.maps.StreetViewService)return Promise.resolve();
   if(!gSlub)gSlub=new Promise((ok,zle)=>{
     window.__gm=ok;window.gm_authFailure=()=>{gChyba=true};
     const s=document.createElement('script');
     s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(k)+'&v=weekly&callback=__gm';
-    s.onerror=()=>{gSlub=null;zle(new Error('Google sa nepodarilo načítať'))};
+    s.onerror=()=>{gSlub=null;zle(trv('Google sa nepodarilo načítať'))};
     document.head.appendChild(s);
   });
   return gSlub;
 }
 async function najdiMiesto(){
-  const sk=$('rezim').value==='skcz',sem=sk?SEM_SK:SEM_SV,sl=new google.maps.StreetViewService();
+  const sk=cfg.rez==='skcz',sem=sk?SEM_SK:SEM_SV,sl=new google.maps.StreetViewService();
   for(let t=0;t<12;t++){
     const s=sem[Math.floor(Math.random()*sem.length)];
     const d=Math.sqrt(Math.random())*(sk?25:150),u=Math.random()*2*Math.PI;
@@ -134,42 +179,75 @@ async function najdiMiesto(){
 function skryPano(){$('pano').style.display='none';$('pano').innerHTML='';pano=null}
 function zobrazPano(m){
   $('foto').style.display='none';$('foto').removeAttribute('src');
-  const el=$('pano');el.innerHTML='';el.style.display='block';
-  pano=new google.maps.StreetViewPanorama(el,{pano:m.pano,pov:{heading:Math.random()*360,pitch:0},zoom:1,addressControl:false,linksControl:false,clickToGo:false,fullscreenControl:false,enableCloseButton:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,panControl:false,imageDateControl:false,disableDoubleClickZoom:true,zoomControl:true,zoomControlOptions:{position:google.maps.ControlPosition.LEFT_CENTER}});
+  const e=$('pano');e.innerHTML='';e.style.display='block';
+  pano=new google.maps.StreetViewPanorama(e,{pano:m.pano,pov:{heading:m.h,pitch:0},zoom:1,addressControl:false,linksControl:false,clickToGo:false,fullscreenControl:false,enableCloseButton:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,panControl:false,imageDateControl:false,disableDoubleClickZoom:true,zoomControl:true,zoomControlOptions:{position:google.maps.ControlPosition.LEFT_CENTER}});
   pano.addListener('pano_changed',()=>{if(pano&&pano.getPano()!==m.pano)pano.setPano(m.pano)});
 }
 $('pano').addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','W','s','S'].includes(e.key)){e.stopPropagation();e.preventDefault()}},true);
-function pripraveno(){nacitane=true;spustiCas();$('info').textContent='Klikni na mapu'}
+function ukazMiesto(m){
+  const kl=cfg.z==='sv360'?'dyn':'stat';
+  if(pocet()[kl]>=LIMIT[kl])return chyba('Mesačný limit v tomto prehliadači je vyčerpaný',1);
+  pridaj(kl);
+  if(cfg.z==='sv360'){zobrazPano(m);pripraveno()}
+  else{
+    $('foto').style.display='block';$('foto').onload=pripraveno;$('foto').onerror=()=>chyba('Obraz sa nenačítal');
+    $('foto').src='https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(m.pano)+'&heading='+m.h+'&pitch=0&fov=100&key='+encodeURIComponent($('kluc').value.trim());
+  }
+}
+function pripraveno(){
+  nacitane=true;
+  if(hra==='single'){spustiCas();$('info').textContent='Klikni na mapu'}
+  else{$('info').textContent='Klikni na mapu · bez časového limitu';if(hra==='bot')botTimer=setTimeout(()=>{if(!hotovo&&!oppDone){oppDone=true;supPotvrdil()}},(10+Math.random()*35)*1000);if(oppDone)supPotvrdil()}
+}
+/* ---------- úvodná obrazovka duelu ---------- */
+let introT=null;
+function avatar(t){
+  const hlava={ja:'#2ec4b6',bot:'#9aa7ff',kamarat:'#ff8a3d'}[t],tvar={ja:'#ffd9b8',bot:'#d5dcff',kamarat:'#ffd9b8'}[t];
+  if(t==='bot')return '<svg viewBox="0 0 96 96"><circle cx="48" cy="8" r="5" fill="#ffd23f"/><rect x="46" y="8" width="4" height="14" fill="#ffd23f"/><rect x="16" y="22" width="64" height="56" rx="16" fill="'+hlava+'"/><rect x="26" y="36" width="44" height="22" rx="10" fill="#1b1470"/><circle cx="38" cy="47" r="6" fill="#8be02f"/><circle cx="58" cy="47" r="6" fill="#8be02f"/><rect x="34" y="64" width="28" height="5" rx="2.500" fill="#1b1470"/></svg>';
+  return '<svg viewBox="0 0 96 96"><circle cx="48" cy="52" r="32" fill="'+tvar+'"/><path d="M14 46c2-24 18-34 34-34s32 10 34 34c-10-12-22-16-34-16S24 34 14 46z" fill="'+hlava+'"/><circle cx="36" cy="54" r="4" fill="#2a1d00"/><circle cx="60" cy="54" r="4" fill="#2a1d00"/><path d="M36 68q12 10 24 0" fill="none" stroke="#2a1d00" stroke-width="4" stroke-linecap="round"/></svg>';
+}
+function statNacitaj(){try{return JSON.parse(localStorage.getItem('geo-stat'))||{h:0,v:0}}catch(e){return{h:0,v:0}}}
+function statUloz(vyhra){const s=statNacitaj();s.h++;if(vyhra)s.v++;try{localStorage.setItem('geo-stat',JSON.stringify(s))}catch(e){}}
+function ukazIntro(){
+  $('iKolo').textContent='Kolo 1';$('iMod').textContent=cfg.z==='sv360'?'No Move':'NMZP';$('iReg').textContent=cfg.rez==='skcz'?'Slovensko a Česko':'Svet';
+  const st=statNacitaj(),bunka=(a,b)=>'<div><b>'+a+'</b><small>'+b+'</small></div>';
+  $('pk1').innerHTML=avatar('ja')+'<h3>Ty</h3><div class="st">'+bunka(st.h,'Hry')+bunka((st.h?Math.round(100*st.v/st.h):0)+' %','Výhry')+'</div>';
+  $('pk2').innerHTML=avatar(hra==='bot'?'bot':'kamarat')+'<h3>'+sup()+'</h3><div class="st">'+bunka(hra==='bot'?'Počítač':'Človek','Typ')+bunka('10 s','Po tipe súpera')+'</div>';
+  clearInterval(introT);let n=3;$('introN').textContent=n;$('intro').classList.add('on');
+  introT=setInterval(()=>{n--;if(n<=0){clearInterval(introT);$('intro').classList.remove('on')}else $('introN').textContent=n},1000);
+}
 /* ---------- priebeh hry ---------- */
-function start(){historia=[];kola=Array(5).fill(null);i=0;body=0;kolo()}
-async function kolo(){
-  const moj=++token;
-  tip=null;hotovo=false;nacitane=false;vrstva.clearLayers();
-  $('rezim').value==='skcz'?mapa.fitBounds([[47.7,12.1],[51.1,22.6]]):mapa.setView([25,10],1);
+function start(){historia=[];kola=Array(5).fill(null);i=0;body=0;bodyO=0;botMargin=(Math.random()<.45?1:-1)*(300+Math.random()*2200);kolo()}
+function resetKola(){
+  tip=null;hotovo=false;nacitane=false;myDone=false;oppDone=false;oppTip=null;
+  clearTimeout(botTimer);clearInterval(casovac);vrstva.clearLayers();
+  cfg.rez==='skcz'?mapa.fitBounds([[47.7,12.1],[51.1,22.6]]):mapa.setView([25,10],1);
   $('btn').disabled=true;$('btn').textContent='Potvrdiť tip';$('info').textContent='Načítavam…';
-  $('info').hidden=false;hud();clearInterval(casovac);$('hCas').textContent='–';priblizenie(true);
+  $('info').hidden=false;hud();$('hCas').textContent='–';priblizenie(true);
   document.body.classList.remove('vysledok');$('box').classList.remove('velka');mapa.invalidateSize();
   skryPano();$('foto').style.display='block';$('foto').removeAttribute('src');
-  const z=$('zdroj').value,kl=z==='sv360'?'dyn':'stat';
+}
+async function kolo(){
+  const moj=++token;resetKola();
+  if(i===0&&(hra==='bot'||hra==='host'))ukazIntro();
   try{
     await nacitajGoogle();
     if(moj!==token)return;
-    if(pocet()[kl]>=LIMIT[kl]){const e=new Error('Mesačný limit v tomto prehliadači je vyčerpaný');e.trvala=1;throw e}
     const m=await najdiMiesto();
     if(moj!==token)return;
-    if(gChyba){const e=new Error('Google kľúč nefunguje (skontroluj povolené API a obmedzenia kľúča)');e.trvala=1;throw e}
+    if(gChyba)throw trv('Google kľúč nefunguje (skontroluj povolené API a obmedzenia kľúča)');
+    m.h=Math.round(Math.random()*360);
     kola[i]=[m.pano,m.nazov,m.lat,m.lng];
-    pridaj(kl);
-    if(z==='sv360'){zobrazPano(m);pripraveno()}
-    else{
-      $('foto').onload=pripraveno;$('foto').onerror=()=>chyba('Obraz sa nenačítal');
-      $('foto').src='https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(m.pano)+'&heading='+Math.round(Math.random()*360)+'&pitch=0&fov=100&key='+encodeURIComponent($('kluc').value.trim());
-    }
-  }catch(e){if(moj===token)chyba(e.message,e.trvala||/kľúč/i.test(e.message))}
+    if(hra==='host')posli({t:'kolo',i,m,cfg});
+    ukazMiesto(m);
+  }catch(e){if(moj===token)chyba(e.message,e.trvala)}
 }
-function chyba(t,trvala){$('info').textContent=t;$('btn').textContent=trvala?'Späť do menu':'Skúsiť znova';$('btn').disabled=false}
+function chyba(t,trvala){
+  $('info').hidden=false;$('info').textContent=t;
+  $('btn').textContent=(trvala||hra==='guest')?'Späť do menu':'Skúsiť znova';$('btn').disabled=false;
+}
 mapa.on('click',e=>{
-  if(hotovo||!nacitane)return;
+  if(hotovo||!nacitane||myDone)return;
   vrstva.clearLayers();tip=e.latlng.wrap();L.circleMarker(e.latlng,{color:'#e5484d',fillOpacity:.9}).addTo(vrstva);$('btn').disabled=false;
 });
 $('btn').onclick=()=>{
@@ -179,41 +257,153 @@ $('btn').onclick=()=>{
   if(t==='Hrať znova')return start();
   if(t==='Výsledky')return suhrn();
   if(hotovo){i++;return kolo()}
-  vyhodnot();
+  potvrd();
 };
+$('menuBtn').onclick=()=>$('domov').click();
+function odpocet(t,f){
+  clearInterval(casovac);const koniec=Date.now()+t*1000;
+  const tik=()=>{const z=Math.max(0,Math.ceil((koniec-Date.now())/1000));$('hCas').textContent=z+' s';if(!z){clearInterval(casovac);f()}};
+  tik();casovac=setInterval(tik,250);
+}
+function spustiCas(){const t=+$('limit').value;if(t)odpocet(t,()=>{if(!hotovo)vyhodnot()})}
+function potvrd(){
+  if(myDone||hotovo)return;
+  myDone=true;clearInterval(casovac);$('hCas').textContent='–';$('btn').disabled=true;
+  if(hra==='single')return vyhodnot();
+  if(hra==='host'||hra==='guest')posli({t:'tip',tip:tip?[tip.lat,tip.lng]:null});
+  if(oppDone)return vyhodnot();
+  if(hra==='bot'){
+    $('info').textContent=sup()+' má 10 s na tip…';odpocet(10,()=>{});
+    clearTimeout(botTimer);botTimer=setTimeout(()=>{oppDone=true;vyhodnot()},1500+Math.random()*7500);
+  }else $('info').textContent='Čakám na súpera…';
+}
+function supPotvrdil(){
+  if(hotovo)return;
+  if(myDone)return vyhodnot();
+  $('info').textContent=sup()+' potvrdil tip, máš 10 s';
+  odpocet(10,()=>{if(!myDone)potvrd()});
+}
+function posun(lat,lng,km,br){
+  const R=6371,d=km/R,b=br*Math.PI/180,p1=lat*Math.PI/180,l1=lng*Math.PI/180;
+  const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));
+  const l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));
+  return[p2*180/Math.PI,((l2*180/Math.PI+540)%360)-180];
+}
 function vyhodnot(){
-  hotovo=true;clearInterval(casovac);
-  const[,nazov,lat,lng]=kola[i],ciel=L.latLng(lat,lng),sk=$('rezim').value==='skcz';
-  const km=tip?mapa.distance(tip,ciel)/1000:null,b=tip?Math.round(5000*Math.exp(-km/(sk?100:2000))):0;
-  body+=b;historia.push([nazov,b]);hud();
+  if(hotovo)return;
+  hotovo=true;clearInterval(casovac);clearTimeout(botTimer);$('hCas').textContent='–';
+  const[,nazov,lat,lng]=kola[i],ciel=L.latLng(lat,lng),sk=cfg.rez==='skcz',skala=sk?100:2000;
+  const km=tip?mapa.distance(tip,ciel)/1000:null,b=tip?Math.round(5000*Math.exp(-km/skala)):0;
+  let kmO=null,bO=0;
+  if(hra==='bot'){
+    /* bot sa dolaďuje tak, aby mal asi 45 % šancu vyhrať celú hru */
+    const cil2=body+b+botMargin*(i+1)/5-bodyO+gauss()*(i<4?500:150);
+    bO=Math.round(Math.min(5000,Math.max(0,cil2)));
+    kmO=bO>0?-skala*Math.log(bO/5000):skala*6;
+    oppTip=posun(lat,lng,kmO,Math.random()*360);
+  }else if(hra!=='single'&&oppTip){
+    kmO=mapa.distance(L.latLng(oppTip[0],oppTip[1]),ciel)/1000;bO=Math.round(5000*Math.exp(-kmO/skala));
+  }
+  body+=b;bodyO+=bO;historia.push([nazov,b,bO]);hud();
   document.body.classList.add('vysledok');mapa.invalidateSize();
   L.circleMarker(ciel,{color:'#0a8f5a',fillOpacity:1}).addTo(vrstva).bindTooltip(nazov,{permanent:true});
-  if(tip){L.polyline([tip,ciel],{color:'#222',dashArray:'6'}).addTo(vrstva);mapa.fitBounds([tip,ciel],{padding:[50,50],maxZoom:sk?9:6})}
-  else mapa.setView(ciel,sk?8:4);
+  const bodyMapy=[ciel];
+  if(tip){L.polyline([tip,ciel],{color:'#222',dashArray:'6'}).addTo(vrstva);bodyMapy.push(tip)}
+  if(hra!=='single'&&oppTip){
+    L.circleMarker(oppTip,{color:'#3b82f6',fillOpacity:.9}).addTo(vrstva).bindTooltip(sup());
+    L.polyline([oppTip,ciel],{color:'#3b82f6',dashArray:'6'}).addTo(vrstva);bodyMapy.push(oppTip);
+  }
+  if(bodyMapy.length>1)mapa.fitBounds(bodyMapy,{padding:[50,50],maxZoom:sk?9:6});else mapa.setView(ciel,sk?8:4);
   $('info').hidden=true;
   const p=$('panelVysledku');p.innerHTML='';
-  const a=document.createElement('div');a.className='rn';a.textContent=nazov;
-  const c=document.createElement('div');c.className='rb';c.textContent='+'+b;
-  const d=document.createElement('div');d.className='rk';d.textContent=tip?Math.round(km)+' km od tvojho tipu':'Bez tipu';
-  const pr=document.createElement('div');pr.id='pruh';pr.innerHTML='<i></i>';
-  p.append(a,c,d,pr);
-  setTimeout(()=>pr.firstChild.style.width=b/50+'%',50);
-  $('btn').disabled=false;$('btn').textContent=i<4?'Ďalšie kolo':'Výsledky';
+  p.append(el('div','rn',nazov));
+  if(hra==='single'){
+    const pr=el('div');pr.id='pruh';pr.innerHTML='<i></i>';
+    p.append(el('div','rb','+'+b),el('div','rk',tip?Math.round(km)+' km od tvojho tipu':'Bez tipu'),pr);
+    setTimeout(()=>pr.firstChild.style.width=b/50+'%',50);
+  }else{
+    const mk=(lab,bb,kk,vit)=>{const d=el('div',vit?'vit':'');d.append(el('small','',lab),el('b','','+'+bb),el('span','',kk==null?'bez tipu':Math.round(kk)+' km'));return d};
+    const du=el('div','duel');du.append(mk('TY',b,km,b>bO),mk(sup().toUpperCase(),bO,kmO,bO>b));
+    p.append(du,el('div','rk',b>bO?'Kolo berieš ty':bO>b?'Kolo berie '+sup().toLowerCase():'Remíza v kole'));
+  }
+  if(hra==='guest'&&i<4){$('btn').textContent='Čaká na hostiteľa…';$('btn').disabled=true}
+  else{$('btn').disabled=false;$('btn').textContent=i<4?'Ďalšie kolo':'Výsledky'}
 }
 function suhrn(){
   const p=$('panelVysledku');p.innerHTML='';
-  const a=document.createElement('div');a.className='rn';a.textContent='VÝSLEDOK HRY';
-  const c=document.createElement('div');c.className='rb';c.textContent=body+' / 25000';
-  const l=document.createElement('div');l.className='lis';
-  historia.forEach((h,n)=>{const r=document.createElement('div');const t=document.createElement('span');t.textContent=(n+1)+'. '+h[0];const v=document.createElement('b');v.textContent=h[1];const bar=document.createElement('i');bar.style.width=h[1]/50+'%';r.append(t,v,bar);l.appendChild(r)});
-  p.append(a,c,l);$('btn').textContent='Hrať znova';
+  const l=el('div','lis');
+  if(hra==='single'){
+    p.append(el('div','rn','VÝSLEDOK HRY'),el('div','rb',body+' / 25000'));
+    historia.forEach((h,n)=>{const r=el('div');r.append(el('span','',(n+1)+'. '+h[0]),el('b','',h[1]));const bar=el('i');bar.style.width=h[1]/50+'%';r.append(bar);l.append(r)});
+  }else{
+    statUloz(body>bodyO);
+    p.append(el('div','rn','VÝSLEDOK HRY · '+(body>bodyO?'VYHRAL SI':body<bodyO?'PREHRAL SI':'REMÍZA')),el('div','rb',body+' : '+bodyO));
+    historia.forEach((h,n)=>{const r=el('div');r.append(el('span','',(n+1)+'. '+h[0]),el('b','',h[1]+' : '+h[2]));l.append(r)});
+  }
+  p.append(l);
+  if(hra==='guest'){$('btn').textContent='Čaká na hostiteľa…';$('btn').disabled=true}
+  else $('btn').textContent='Hrať znova';
 }
-function hud(){$('hKolo').textContent=`${i+1}/5`;$('hSkore').textContent=body}
-function spustiCas(){
-  clearInterval(casovac);const t=+$('limit').value;if(!t)return;
-  const koniec=Date.now()+t*1000;
-  const tik=()=>{const z=Math.max(0,Math.ceil((koniec-Date.now())/1000));$('hCas').textContent=z+' s';if(!z&&!hotovo)vyhodnot()};
-  tik();casovac=setInterval(tik,250);
+function hud(){
+  $('hKolo').textContent=`${i+1}/5`;$('hSkore').textContent=body;
+  $('hS').hidden=hra==='single';$('hSv').textContent=bodyO;$('hSl').textContent=sup().toUpperCase();
+}
+/* ---------- multi s kamarátom (PeerJS, spojenie priamo medzi prehliadačmi) ---------- */
+function nacitajPeer(){
+  return window.Peer?Promise.resolve():new Promise((ok,zle)=>{
+    const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload=ok;s.onerror=()=>zle(new Error('Spojenie (PeerJS) sa nepodarilo načítať'));document.head.appendChild(s);
+  });
+}
+function posli(o){try{if(conn&&conn.open)conn.send(o)}catch(e){}}
+function ukazCakaj(t){$('cText').textContent=t;$('cakaj').hidden=false}
+function skryCakaj(){$('cakaj').hidden=true}
+function zrusPeer(){try{conn&&conn.close()}catch(e){}try{peer&&peer.destroy()}catch(e){}conn=null;peer=null}
+function pripojene(c){
+  conn=c;c.on('data',sprava);
+  const strata=()=>{if(conn===c&&$('menu').hidden){token++;clearInterval(casovac);ukazCakaj('Kamarát sa odpojil.')}};
+  c.on('close',strata);c.on('error',strata);
+}
+function sprava(m){
+  if(!m)return;
+  if(m.t==='tip'){oppTip=m.tip;oppDone=true;supPotvrdil()}
+  else if(m.t==='kolo'){
+    const moj=++token;hra='guest';cfg=m.cfg;
+    if(m.i===0){body=0;bodyO=0;historia=[]}
+    i=m.i;skryCakaj();$('menu').hidden=true;resetKola();if(m.i===0)ukazIntro();
+    kola[i]=[m.m.pano,m.m.nazov,m.m.lat,m.m.lng];hud();
+    nacitajGoogle().then(()=>{
+      if(moj!==token)return;
+      if(gChyba)throw trv('Google kľúč nefunguje (skontroluj povolené API a obmedzenia kľúča)');
+      ukazMiesto(m.m);
+    }).catch(e=>{if(moj===token)chyba(e.message,1)});
+  }
+}
+async function vytvorMiestnost(){
+  ukazCakaj('Pripravujem miestnosť…');
+  try{await nacitajPeer()}catch(e){return ukazCakaj(e.message)}
+  const znaky='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',kod=Array.from({length:5},()=>znaky[Math.floor(Math.random()*znaky.length)]).join('');
+  zrusPeer();peer=new Peer('kdetoje-'+kod);
+  peer.on('open',()=>ukazCakaj('Kód miestnosti: '+kod+'. Pošli ho kamarátovi, hra sa začne po jeho pripojení.'));
+  peer.on('connection',c=>{
+    if(conn&&conn.open){c.close();return}
+    pripojene(c);
+    const ide=()=>{skryCakaj();$('menu').hidden=true;hra='host';start()};
+    c.open?ide():c.on('open',ide);
+  });
+  peer.on('error',e=>ukazCakaj('Chyba spojenia: '+(e.type||e)));
+}
+async function pripojSa(kod){
+  ukazCakaj('Pripájam sa…');
+  try{await nacitajPeer()}catch(e){return ukazCakaj(e.message)}
+  zrusPeer();peer=new Peer();
+  peer.on('open',()=>{
+    const c=peer.connect('kdetoje-'+kod,{reliable:true});
+    pripojene(c);
+    c.on('open',()=>{ukazCakaj('Pripojené. Čakám, kým hostiteľ spustí hru…');$('menu').hidden=true;hra='guest'});
+    setTimeout(()=>{if(conn===c&&!c.open)ukazCakaj('Nepodarilo sa pripojiť. Skontroluj kód a skús znova.')},12000);
+  });
+  peer.on('error',e=>ukazCakaj(e.type==='peer-unavailable'?'Miestnosť s týmto kódom neexistuje.':'Chyba spojenia: '+(e.type||e)));
 }
 /* ---------- približovanie a posúvanie fotky ---------- */
 let zoom=1,px=0,py=0;const prsty=new Map();
@@ -239,8 +429,25 @@ addEventListener('keydown',e=>{
 addEventListener('resize',()=>mapa.invalidateSize());
 $('zvacsi').onclick=()=>{$('box').classList.toggle('velka');mapa.invalidateSize()};
 new ResizeObserver(()=>mapa.invalidateSize()).observe($('mapa'));
-$('hraj').onclick=()=>{if(!$('kluc').value.trim()){$('kluc').focus();$('kluc').placeholder='Najprv vlož Google API kľúč';return}$('menu').hidden=true;start()};
-$('domov').onclick=()=>{token++;clearInterval(casovac);$('foto').onload=$('foto').onerror=null;$('foto').removeAttribute('src');skryPano();hotovo=true;$('menu').hidden=false;ukaz()};
+$('hraj').onclick=()=>{
+  if(!$('kluc').value.trim()){$('kluc').focus();$('kluc').placeholder='Najprv vlož Google API kľúč';return}
+  const multi=$('hra').value==='multi',pr=$('proti').value,ro=$('rola').value;
+  cfg={rez:$('rezim').value,z:$('zdroj').value};
+  if(!multi){hra='single';$('menu').hidden=true;start()}
+  else if(pr==='bot'){hra='bot';$('menu').hidden=true;start()}
+  else if(ro==='host')vytvorMiestnost();
+  else{
+    const kod=$('kod').value.trim().toUpperCase();
+    if(kod.length<5){$('kod').focus();return}
+    pripojSa(kod);
+  }
+};
+$('cZrus').onclick=()=>$('domov').click();
+$('domov').onclick=()=>{
+  token++;clearInterval(casovac);clearTimeout(botTimer);$('foto').onload=$('foto').onerror=null;$('foto').removeAttribute('src');
+  skryPano();hotovo=true;zrusPeer();skryCakaj();hra='single';clearInterval(introT);$('intro').classList.remove('on');
+  document.body.classList.remove('vysledok');$('menu').hidden=false;ukaz();
+};
 ukaz();
 
 </script></body></html>
