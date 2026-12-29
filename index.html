@@ -96,7 +96,7 @@ body:has(#menu[hidden]) #nav{display:none}
 @media(max-width:700px){#introMid{position:absolute;top:26%}.pk{width:44vw;padding:0 8px 10px;top:66%}#pk1{left:3vw}#pk2{right:3vw}.pk svg{width:70px;height:70px;margin-top:-38px}.pk h3{font-size:17px}.pk .st b{font-size:16px}#introN{font-size:84px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="scena"><img id="foto" alt="Hádané miesto"></div>
+<div id="scena"><img id="foto" alt=""></div>
 <div id="pano"></div>
 <button id="domov" class="glass">☰ Menu</button>
 <div id="hud" class="glass"><div><small>KOLO</small><b id="hKolo">1/5</b></div><div><small>SKÓRE</small><b id="hSkore">0</b></div><div id="hS" hidden><small id="hSl">SÚPER</small><b id="hSv">0</b></div><div><small>ČAS</small><b id="hCas">–</b></div></div>
@@ -204,7 +204,7 @@ function ukazMiesto(m){
   pridaj(kl);
   if(cfg.z==='sv360'){zobrazPano(m);pripraveno()}
   else{
-    $('foto').style.display='block';$('foto').onload=pripraveno;$('foto').onerror=()=>chyba('Obraz sa nenačítal');
+    $('foto').style.display='block';$('foto').onload=pripraveno;$('foto').onerror=()=>chyba("Obraz sa nenačítal: v Google Cloud povoľ Street View Static API a skontroluj obmedzenia kľúča");
     $('foto').src='https://maps.googleapis.com/maps/api/streetview?size=640x640&pano='+encodeURIComponent(m.pano)+'&heading='+m.h+'&pitch=0&fov=100&key='+encodeURIComponent(kluc());
   }
 }
