@@ -183,7 +183,9 @@ function skryPano(){$('pano').style.display='none';$('pano').innerHTML='';pano=n
 function zobrazPano(m){
   $('foto').style.display='none';$('foto').removeAttribute('src');
   const e=$('pano');e.innerHTML='';e.style.display='block';
-  pano=new google.maps.StreetViewPanorama(e,{pano:m.pano,pov:{heading:m.h,pitch:0},zoom:1,addressControl:false,linksControl:false,clickToGo:false,fullscreenControl:false,enableCloseButton:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,panControl:false,imageDateControl:false,disableDoubleClickZoom:true,zoomControl:true,zoomControlOptions:{position:google.maps.ControlPosition.LEFT_CENTER}});
+  pano=new google.maps.StreetViewPanorama(e,{pano:m.pano,pov:{heading:m.h,pitch:0},zoom:1,visible:true,addressControl:false});
+  pano.setOptions({linksControl:false,clickToGo:false,fullscreenControl:false,enableCloseButton:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,panControl:false,imageDateControl:false,disableDoubleClickZoom:true,zoomControl:true,zoomControlOptions:{position:google.maps.ControlPosition.LEFT_CENTER}});
+  google.maps.event.trigger(pano,'resize');
   const moja=pano;let domov=null;
   pano.addListener('pano_changed',()=>{
     if(pano!==moja)return;
