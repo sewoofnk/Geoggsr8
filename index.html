@@ -110,6 +110,7 @@ body:has(#menu[hidden]) #nav{display:none}
 <div id="gOblast"><label>Oblasť</label><div class="seg" data-for="rezim"><button class="on" data-v="svet">Svet</button><button data-v="skcz">SK + CZ</button></div></div>
 <div id="gZdroj"><label>Zdroj obrazu</label><div class="seg" data-for="zdroj"><button class="on" data-v="sv360">No Move</button><button data-v="svstat">NMZP</button></div></div>
 <div id="kbox"><input id="kluc" placeholder="Google API kľúč" autocomplete="off" spellcheck="false"><small id="pocet"></small><small>Kľúč ostane len v tvojom prehliadači. Street View je bez pohybu. Hra sa zastaví, keď sa vyčerpá mesačný limit v tomto prehliadači. V multi s kamarátom potrebuje kľúč každý. <a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noopener">Ako získať kľúč</a></small></div>
+<div id="profil" style="margin-top:12px"><label>Profil na všetkých zariadeniach</label><small id="syncInfo" style="display:block;color:var(--mut);font-size:12px;margin:4px 0 8px"></small><div id="pBtn" style="display:flex;gap:8px"><button id="pVytvor" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Vytvoriť profil</button><button id="pPripoj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Pripojiť profil</button></div><div id="pKod" hidden><input id="pKodTxt" readonly style="width:100%;margin-bottom:8px;font-size:12px"><div style="display:flex;gap:8px"><button id="pKopiruj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Kopírovať kód</button><button id="pOdpoj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Odpojiť</button></div></div></div>
 <div id="zbierka" style="margin-top:12px"><label>Zbierka miest</label><small id="poolInfo" style="display:block;color:var(--mut);font-size:12px;margin:4px 0 8px"></small><div style="display:flex;gap:8px"><button id="nazbieraj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Nazbierať 50 miest</button><button id="exportuj" class="btn sek" style="flex:1;padding:11px 8px;font-size:14px">Exportovať</button></div></div>
 <div id="gLimit"><label>Čas na kolo</label><div class="seg" data-for="limit"><button class="on" data-v="0">Bez limitu</button><button data-v="120">2 min</button><button data-v="60">1 min</button><button data-v="30">30 s</button></div></div>
 <input type="hidden" id="hra" value="single"><input type="hidden" id="proti" value="bot"><input type="hidden" id="rola" value="host"><input type="hidden" id="rezim" value="svet"><input type="hidden" id="zdroj" value="sv360"><input type="hidden" id="limit" value="0">
@@ -304,8 +305,63 @@ function avatar(t){
   if(t==='bot')return '<svg viewBox="0 0 96 96"><circle cx="48" cy="8" r="5" fill="#ffd23f"/><rect x="46" y="8" width="4" height="14" fill="#ffd23f"/><rect x="16" y="22" width="64" height="56" rx="16" fill="'+hlava+'"/><rect x="26" y="36" width="44" height="22" rx="10" fill="#1b1470"/><circle cx="38" cy="47" r="6" fill="#8be02f"/><circle cx="58" cy="47" r="6" fill="#8be02f"/><rect x="34" y="64" width="28" height="5" rx="2.500" fill="#1b1470"/></svg>';
   return '<svg viewBox="0 0 96 96"><circle cx="48" cy="52" r="32" fill="'+tvar+'"/><path d="M14 46c2-24 18-34 34-34s32 10 34 34c-10-12-22-16-34-16S24 34 14 46z" fill="'+hlava+'"/><circle cx="36" cy="54" r="4" fill="#2a1d00"/><circle cx="60" cy="54" r="4" fill="#2a1d00"/><path d="M36 68q12 10 24 0" fill="none" stroke="#2a1d00" stroke-width="4" stroke-linecap="round"/></svg>';
 }
-function statNacitaj(){try{return JSON.parse(localStorage.getItem('geo-stat'))||{h:0,v:0}}catch(e){return{h:0,v:0}}}
-function statUloz(vyhra){const s=statNacitaj();s.h++;if(vyhra)s.v++;try{localStorage.setItem('geo-stat',JSON.stringify(s))}catch(e){}}
+/* ---------- štatistiky + synchronizácia medzi zariadeniami (kód profilu) ---------- */
+/* každé zariadenie ukladá vlastné počty; celkové čísla = súčet všetkých zariadení v profile */
+const SYNCURL='https://textdb.dev/api/data/';
+const devId=()=>{let d=lsGet('geo-dev',null);if(!d){d=Math.random().toString(36).slice(2,10);lsSet('geo-dev',d)}return d};
+function statNacitaj(){const o=lsGet('geo-stat',{h:0,v:0}),c=lsGet('geo-cudzie',{h:0,v:0});return{h:(o.h||0)+(c.h||0),v:(o.v||0)+(c.v||0)}}
+function statUloz(vyhra){const s=lsGet('geo-stat',{h:0,v:0});s.h=(s.h||0)+1;if(vyhra)s.v=(s.v||0)+1;lsSet('geo-stat',s);synchronizuj()}
+function syncInfo(t){const e=$('syncInfo');if(e)e.textContent=t}
+function syncUI(){
+  const k=lsGet('geo-kod',null);
+  $('pBtn').hidden=!!k;$('pKod').hidden=!k;
+  if(k)$('pKodTxt').value=k;
+  syncInfo(k?'Profil je pripojený. Pokrok sa ukladá automaticky.':'Bez profilu sa pokrok ukladá len v tomto zariadení.');
+}
+let syncBeh=false,syncPosl=0;
+async function synchronizuj(){
+  const k=lsGet('geo-kod',null);if(!k||syncBeh)return;syncBeh=true;
+  try{
+    let d={dev:{}};
+    const r=await fetch(SYNCURL+k);
+    if(!r.ok&&r.status!==404)throw new Error('HTTP '+r.status);
+    if(r.ok){const t=(await r.text()).trim();if(t){try{d=JSON.parse(t)}catch(e){throw new Error('zlý formát dát')}}}
+    d.dev=d.dev||{};
+    const my=devId(),o=lsGet('geo-stat',{h:0,v:0}),prev=d.dev[my]||{h:0,v:0};
+    const mine={h:Math.max(o.h||0,prev.h||0),v:Math.max(o.v||0,prev.v||0)};
+    d.dev[my]=mine;lsSet('geo-stat',mine);
+    const c={h:0,v:0};for(const id in d.dev)if(id!==my){c.h+=d.dev[id].h||0;c.v+=d.dev[id].v||0}
+    lsSet('geo-cudzie',c);
+    const w=await fetch(SYNCURL+k,{method:'POST',body:JSON.stringify(d)});
+    if(!w.ok)throw new Error('uloženie HTTP '+w.status);
+    syncPosl=Date.now();
+    syncInfo('Profil je pripojený · synchronizované o '+new Date().toLocaleTimeString('sk',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){syncInfo('Synchronizácia zlyhala ('+(e&&e.message||e)+'). Skúsim neskôr.')}
+  syncBeh=false;
+}
+async function vytvorProfil(){
+  const k=(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)}));
+  try{
+    const d={dev:{[devId()]:lsGet('geo-stat',{h:0,v:0})}};
+    const w=await fetch(SYNCURL+k,{method:'POST',body:JSON.stringify(d)});
+    if(!w.ok)throw new Error('HTTP '+w.status);
+    lsSet('geo-kod',k);syncUI();synchronizuj();
+  }catch(e){syncInfo('Profil sa nepodarilo vytvoriť ('+(e&&e.message||e)+')')}
+}
+async function pripojProfil(){
+  const k=(prompt('Vlož kód profilu z iného zariadenia')||'').trim();if(!k)return;
+  try{
+    const r=await fetch(SYNCURL+k);if(!r.ok)throw new Error('HTTP '+r.status);
+    const t=(await r.text()).trim();let d;try{d=JSON.parse(t)}catch(e){throw new Error('taký profil neexistuje')}
+    if(!d||!d.dev)throw new Error('taký profil neexistuje');
+    lsSet('geo-kod',k);syncUI();synchronizuj();
+  }catch(e){syncInfo('Pripojenie zlyhalo ('+(e&&e.message||e)+')')}
+}
+$('pVytvor').onclick=vytvorProfil;$('pPripoj').onclick=pripojProfil;
+$('pKopiruj').onclick=async()=>{const k=lsGet('geo-kod','');try{await navigator.clipboard.writeText(k);syncInfo('Kód skopírovaný. Vlož ho na druhom zariadení cez Pripojiť profil.')}catch(e){$('pKodTxt').select();syncInfo('Označ kód a skopíruj ho ručne.')}};
+$('pOdpoj').onclick=()=>{if(confirm('Odpojiť profil? Pokrok ostane v tomto zariadení, no prestane sa synchronizovať.')){try{localStorage.removeItem('geo-kod');localStorage.removeItem('geo-cudzie')}catch(e){}syncUI()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-syncPosl>60000)synchronizuj()});
+syncUI();synchronizuj();
 function ukazIntro(){
   $('iKolo').textContent='Kolo 1';$('iMod').textContent=cfg.z==='sv360'?'No Move':'NMZP';$('iReg').textContent=cfg.rez==='skcz'?'Slovensko a Česko':'Svet';
   const st=statNacitaj(),bunka=(a,b)=>'<div><b>'+a+'</b><small>'+b+'</small></div>';
